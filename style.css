@@ -129,3 +129,25 @@ button.pill:hover{opacity:1;background:rgba(16,24,48,.62)}
 #joystick{opacity:.72}#joyBase{width:86px;height:86px}#joyKnob{width:40px;height:40px;left:23px;top:23px}
 @media(min-width:761px){#joystick{opacity:.5;transition:opacity .25s}#joystick:hover{opacity:.9}#joyBase{width:76px;height:76px}#joyKnob{width:34px;height:34px;left:21px;top:21px}}
 @media(max-width:560px){#joyBase{width:82px;height:82px}#joyKnob{left:21px;top:21px}}
+
+/* v15: label dark pill — pedon ke upar bhi saaf padhe; FULL text hata diya */
+.hint-marker .hm-label{font-size:11px;font-weight:700;color:#fff;background:rgba(7,11,26,.86);border:1px solid rgba(255,255,255,.45);box-shadow:0 4px 16px rgba(0,0,0,.55);padding:3px 10px;text-shadow:none}
+#snowState{display:none}
+
+/* v15 wish board — barf saaf karo, wish dikhega */
+#wishBoard{position:relative;margin:16px auto 14px;width:min(100%,360px);height:118px;border-radius:16px;overflow:hidden;
+ background:linear-gradient(160deg,#6b4426,#4a2e1c 60%,#5b3a22);border:3px solid #3a2415;
+ box-shadow:inset 0 0 0 2px rgba(255,220,170,.25),0 12px 30px rgba(0,0,0,.4)}
+#wishBoard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(0,0,0,.22) 26px 28px)}
+.wb-text{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px 18px;text-align:center}
+.wb-title{font-family:"Playfair Display",serif;font-size:23px;font-weight:800;color:#ffe9b8;margin:0;text-shadow:0 2px 8px rgba(0,0,0,.6)}
+.wb-title span{color:#ffb3c2}
+.wb-sub{font-size:12.5px;color:#f3e3c2;margin:5px 0 0;line-height:1.45}
+#wbSnow{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:pointer;transition:opacity .7s}
+#wbHint{position:absolute;left:50%;bottom:7px;transform:translateX(-50%);margin:0;font-size:11px;font-weight:600;letter-spacing:.05em;
+ color:#274268;background:rgba(255,255,255,.75);padding:2px 10px;border-radius:999px;pointer-events:none;white-space:nowrap;transition:opacity .4s}
+#wishBoard.done #wbHint{opacity:0}
+#enterBtn.wish-ready{animation:wishPulse 1.2s ease-in-out infinite}
+@keyframes wishPulse{50%{transform:scale(1.035);box-shadow:0 12px 36px rgba(244,201,93,.65)}}
+
+#wishBoard{user-select:none;-webkit-user-select:none}
