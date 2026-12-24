@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Merry Christmas, Eish</title>
+<meta name="description" content="A magical 3D Christmas surprise, made with love.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="scene" aria-label="3D Christmas village"></canvas>
+<div id="vignette"></div>
+<div id="loader"><div class="load-star"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7l14 10M19 7L5 17M12 3l-2 2.5M12 3l2 2.5M12 21l-2-2.5M12 21l2-2.5"/></svg></div><p id="loadMsg">Snow is falling…</p><div class="load-bar"><span id="loadFill"></span></div></div>
+<div id="vrmStatus" class="glass" hidden></div>
+
+<!-- Welcome -->
+<section id="welcome" class="glass-card">
+  <div class="wreath"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l4.5 6h-2.7L18 14.5h-3.2L19 20H5l4.2-5.5H6L10.2 9H7.5z"/><path d="M12 20v1.5"/></svg></div>
+  <p class="eyebrow">A Christmas Surprise</p>
+  <h1>Merry Christmas,<br><span data-bind="to">Eish</span></h1>
+  <p class="sub" data-bind="message">I made a little snow-covered world just for you. Come inside, explore, and find a surprise hidden in every corner.</p>
+  <button id="enterBtn" class="btn primary big">Enter the Christmas World</button>
+  <p class="from">— From <span data-bind="from">Aman</span></p>
+</section>
+
+<!-- HUD — minimal: sirf chhote icon + joystick, baaki arrow hints world mein -->
+<div id="hud" hidden>
+  <div id="topLeft">
+    <span id="memories" class="pill"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.2 3.6 3.6 6.7C19.5 16.4 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg> Memories <b id="memCount">0/5</b></span>
+    <button id="guideBtn" class="pill">Guide</button>
+  </div>
+  <div id="topIcons">
+    <button id="snowBtn" class="icon-btn" aria-label="Snow: full. Tap to change" title="Snow"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7l14 10M19 7L5 17M12 3l-2 2.5M12 3l2 2.5M12 21l-2-2.5M12 21l2-2.5"/></svg><span id="snowState">Full</span></button>
+    <button id="sleighBtn" class="icon-btn" aria-label="Replay Santa sleigh" title="Sleigh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15h13l3-4"/><path d="M6 15l2-6h7l-1.5 4"/><path d="M3 19c4 1.6 13 1.6 18 0"/><path d="M7 15v3M17 15v3"/></svg></button>
+    <button id="photosBtn" class="icon-btn" aria-label="Photos" title="Photos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <button id="musicBtn" class="icon-btn" aria-label="Music play/pause" title="Music"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
+    <button id="editBtn" class="icon-btn" aria-label="Edit / dashboard" title="Edit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button>
+  </div>
+
+  <div id="hints" aria-hidden="true"></div>
+
+  <div id="tempHint" class="pill" hidden>Walk with the joystick or WASD · Follow the arrows</div>
+
+  <div id="lookPrompt" hidden>
+    <span id="lookName">Letter</span>
+    <button id="lookBtn" aria-label="Look">Look</button>
+  </div>
+
+  <div id="joystick" aria-label="Joystick — explore the village">
+    <div id="joyBase"><div id="joyKnob"></div></div>
+  </div>
+</div>
+
+<!-- Panels -->
+<div class="overlay" id="letterPanel" hidden><div class="panel glass-card">
+  <button class="close" data-close>✕</button>
+  <h2>For <span data-bind="to">Eish</span></h2>
+  <p id="letterText" class="letter"></p>
+  <p class="from">— Forever yours, <span data-bind="from">Aman</span></p>
+</div></div>
+
+<div class="overlay" id="galleryPanel" hidden><div class="panel glass-card">
+  <button class="close" data-close>✕</button>
+  <h2>Our Memories</h2>
+  <div id="gallery"></div>
+  <div class="gal-nav"><button id="galPrev" class="btn">← Previous</button><span id="galCount"></span><button id="galNext" class="btn">Next →</button></div>
+</div></div>
+
+<div class="overlay" id="globePanel" hidden><div class="panel glass-card">
+  <button class="close" data-close>✕</button>
+  <h2>Snow Globe</h2>
+  <div id="globe"><canvas id="globeCanvas" width="300" height="300"></canvas>
+    <div class="globe-label">Merry Christmas, <span data-bind="to">Eish</span></div>
+  </div>
+  <button id="shakeBtn" class="btn primary">Shake the globe</button>
+</div></div>
+
+<div class="overlay" id="surprisePanel" hidden><div class="panel glass-card center">
+  <button class="close" data-close>✕</button>
+  <div class="big-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="10"/><path d="M3 10h18M12 10v10"/><path d="M12 10c-4 0-5-1.6-5-3.2C7 5 8.4 4 9.8 4.6 11.4 5.3 12 8 12 10zm0 0c4 0 5-1.6 5-3.2C17 5 15.6 4 14.2 4.6 12.6 5.3 12 8 12 10z"/></svg></div>
+  <h2>Surprise!</h2>
+  <p id="surpriseText"></p>
+  <button id="againBtn" class="btn primary">One more surprise</button>
+</div></div>
+
+<div class="overlay" id="finalPanel" hidden><div class="panel glass-card center">
+  <button class="close" data-close>✕</button>
+  <div class="big-ic"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></div>
+  <h2>Merry Christmas, <span data-bind="to">Eish</span></h2>
+  <p data-bind="final">This snow, these lights, this little village — all of it is for you. Your smile is my greatest Christmas gift.</p>
+  <p class="from">With love, <span data-bind="from">Aman</span></p>
+  <button id="fireBtn" class="btn primary">Start the fireworks</button>
+</div></div>
+
+<div class="overlay" id="guidePanel" hidden><div class="panel glass-card">
+  <button class="close" data-close>✕</button>
+  <h2>Guide</h2>
+  <p class="note">Walk through the village with the joystick (or WASD on PC) and follow the floating arrows. When you reach something, a Look button appears — or just tap the thing itself.</p>
+  <p class="note">Find all five memories: the letter mailbox, the photo easels, the snow globe, the secret gift and the big tree's final wish. Santa's sleigh is parked by the tree — tap it for fireworks.</p>
+</div></div>
+
+<!-- Dashboard -->
+<div class="overlay" id="dashPanel" hidden><div class="panel glass-card dash">
+  <button class="close" data-close>✕</button>
+  <h2>Editor Dashboard</h2>
+  <p class="note">Create a separate profile for each person — changing one will never affect another. Then use "Copy link" to send her own unique link.</p>
+  <label>Profile (who is this for)
+    <span class="row"><select id="profileSel"></select>
+    <button id="newProfile" class="btn small">+ New</button>
+    <button id="delProfile" class="btn small danger">Delete</button></span>
+  </label>
+  <label>Her name <input id="f_to" type="text" maxlength="40"></label>
+  <label>Your name <input id="f_from" type="text" maxlength="40"></label>
+  <label>Welcome message <textarea id="f_message" rows="2"></textarea></label>
+  <label>Letter <textarea id="f_letter" rows="5"></textarea></label>
+  <label>Final greeting <textarea id="f_final" rows="2"></textarea></label>
+  <label>Surprise messages (one per line) <textarea id="f_surprises" rows="3"></textarea></label>
+  <label>Character (who walks in the village)
+    <select id="f_character">
+      <option value="couple">Couple + Cat (your VRoid)</option>
+      <option value="girl">Girl (your VRoid)</option>
+      <option value="boy">Boy (your VRoid)</option>
+      <option value="snowman">Snowman</option>
+    </select>
+  </label>
+  <label>Theme
+    <select id="f_theme">
+      <option value="classic">Classic Red & Gold</option>
+      <option value="rose">Rose Pink</option>
+      <option value="ice">Ice Blue</option>
+      <option value="violet">Violet Night</option>
+    </select>
+  </label>
+  <label>Your music URL (empty = Jingle Bells) <input id="f_music" type="url" placeholder="https://…/song.mp3"></label>
+  <label>Photos (max 6) <input id="f_photos" type="file" accept="image/*" multiple></label>
+  <div id="photoThumbs"></div>
+  <fieldset><legend>Sections on/off</legend>
+    <label class="chk"><input type="checkbox" id="s_letter"> Letter</label>
+    <label class="chk"><input type="checkbox" id="s_gallery"> Photos</label>
+    <label class="chk"><input type="checkbox" id="s_globe"> Snow Globe</label>
+    <label class="chk"><input type="checkbox" id="s_secret"> Secret</label>
+    <label class="chk"><input type="checkbox" id="s_final"> Final</label>
+  </fieldset>
+  <div class="row wrap">
+    <button id="saveBtn" class="btn primary">Save + Preview</button>
+    <button id="copyLink" class="btn">Copy link for her</button>
+  </div>
+  <p class="note" id="dashNote">Note: the link carries the name, messages and theme. Photos travel in the link only when they are small — large photos stay only in your browser (there is no cloud).</p>
+</div></div>
+
+<div id="toast" hidden></div>
+<audio id="customAudio" loop preload="none"></audio>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+try{
+ const THREE=await import('three');
+ const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
+ const {clone:skClone}=await import('three/addons/utils/SkeletonUtils.js');
+ window.THREE=THREE;window.GLTFLoader=GLTFLoader;window.__skClone=skClone;
+ const s=document.createElement('script');s.src='app.js';
+ s.onerror=()=>{document.querySelector('#loadMsg').textContent='The world could not load — check your internet and refresh.';};
+ document.body.appendChild(s);
+}catch(e){
+ const m=document.querySelector('#loadMsg');
+ if(m)m.textContent='The 3D world could not load — check your internet and refresh.';
+}
+</script>
+</body>
+</html>
