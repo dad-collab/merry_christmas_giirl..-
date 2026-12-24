@@ -7,6 +7,7 @@
 <meta name="description" content="A magical 3D Christmas surprise, made with love.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2722%27 fill=%27%2316294f%27/%3E%3Cpath d=%27M50 12 L72 44 H60 L80 70 H20 L40 44 H28 Z%27 fill=%27%231d7a4f%27/%3E%3Crect x=%2744%27 y=%2770%27 width=%2712%27 height=%2714%27 fill=%27%236b4426%27/%3E%3Ccircle cx=%2750%27 cy=%2752%27 r=%276%27 fill=%27%23e63946%27/%3E%3Ccircle cx=%2738%27 cy=%2762%27 r=%275%27 fill=%27%23f4c95d%27/%3E%3Ccircle cx=%2762%27 cy=%2762%27 r=%275%27 fill=%27%236bcbff%27/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -35,13 +36,11 @@
     <button id="snowBtn" class="icon-btn" aria-label="Snow: full. Tap to change" title="Snow"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M5 7l14 10M19 7L5 17M12 3l-2 2.5M12 3l2 2.5M12 21l-2-2.5M12 21l2-2.5"/></svg><span id="snowState">Full</span></button>
     <button id="sleighBtn" class="icon-btn" aria-label="Replay Santa sleigh" title="Sleigh"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 15h13l3-4"/><path d="M6 15l2-6h7l-1.5 4"/><path d="M3 19c4 1.6 13 1.6 18 0"/><path d="M7 15v3M17 15v3"/></svg></button>
     <button id="photosBtn" class="icon-btn" aria-label="Photos" title="Photos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
-    <button id="musicBtn" class="icon-btn" aria-label="Music play/pause" title="Music"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg></button>
-    <button id="editBtn" class="icon-btn" aria-label="Edit / dashboard" title="Edit"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 013 3L8 19z"/><path d="M14.5 6.5l3 3"/></svg></button>
   </div>
 
   <div id="hints" aria-hidden="true"></div>
 
-  <div id="tempHint" class="pill" hidden>Walk with the joystick or WASD · Follow the arrows</div>
+  <div id="tempHint" class="pill" hidden>Drag to look around · Pinch or scroll to zoom · Joystick to walk</div>
 
   <div id="lookPrompt" hidden>
     <span id="lookName">Letter</span>
@@ -133,7 +132,6 @@
       <option value="violet">Violet Night</option>
     </select>
   </label>
-  <label>Your music URL (empty = Jingle Bells) <input id="f_music" type="url" placeholder="https://…/song.mp3"></label>
   <label>Photos (max 6) <input id="f_photos" type="file" accept="image/*" multiple></label>
   <div id="photoThumbs"></div>
   <fieldset><legend>Sections on/off</legend>
@@ -151,7 +149,7 @@
 </div></div>
 
 <div id="toast" hidden></div>
-<audio id="customAudio" loop preload="none"></audio>
+<audio id="customAudio" src="music.mp3" loop preload="auto"></audio>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
