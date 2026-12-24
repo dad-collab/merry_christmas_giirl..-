@@ -68,9 +68,9 @@ $("#fireBtn").onclick=()=>{fireworks();};
 /* ---------- Arrow hints (screen saaf — ishara world mein, button nahi) ---------- */
 const HINT_DEFS=[
  {key:"letter", label:"Letter",      panel:"letterPanel",  section:"letter",  pos:[-3.4,2.75,1.8]},
- {key:"photos", label:"Photos",      panel:"galleryPanel", section:"gallery", pos:[4.5,3.4,-1.5]},
+ {key:"photos", label:"Photos",      panel:"galleryPanel", section:"gallery", pos:[4.9,3.4,6]},
  {key:"globe",  label:"Snow globe",  panel:"globePanel",   section:"globe",   pos:[3.4,2.6,1.2]},
- {key:"gift",   label:"Secret gift", panel:"surprisePanel",section:"secret",  pos:[3.9,3.25,-4.4], keep:true},
+ {key:"gift",   label:"Secret gift", panel:"surprisePanel",section:"secret",  pos:[5.4,3.25,-2.0], keep:true},
  {key:"tree",   label:"Final wish",  panel:"finalPanel",   section:"final",   pos:[0,6.6,-9]},
  {key:"sleigh", label:"Santa",       panel:null,           section:null,      pos:null, keep:true, sleigh:true}
 ];
@@ -240,7 +240,7 @@ function pick(arr){return arr[Math.floor(rnd()*arr.length)];}
 function makeTex(w,h,draw,rx=1,ry=1){const c=document.createElement("canvas");c.width=w;c.height=h;
  draw(c.getContext("2d"),w,h);const t=new THREE.CanvasTexture(c);
  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);
- t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(8,(typeof renderer!=="undefined"&&renderer)?renderer.capabilities.getMaxAnisotropy():4);return t;}
+ t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(16,(typeof renderer!=="undefined"&&renderer)?renderer.capabilities.getMaxAnisotropy():4);return t;}
 function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
  r=Math.min(255,Math.max(0,Math.round(r*f)));g=Math.min(255,Math.max(0,Math.round(g*f)));b=Math.min(255,Math.max(0,Math.round(b*f)));
  return `rgb(${r},${g},${b})`;}
@@ -1095,10 +1095,10 @@ function buildFestivePath(){
  star.scale.y=1.5;star.position.set(0,7.65,.1);arch.add(star);
  const starGlow=glowSprite(2.2,.55);starGlow.position.copy(star.position);arch.add(starGlow);
  scene.add(arch);
- [13,3,-5.5,-15].forEach((z,i)=>stringLights(z,i%2?.5:.68));
+ [3,-16].forEach((z,i)=>stringLights(z,i%2?.5:.68));
  /* photo easels along the path */
  easelPlaceholders=[0,1,2].map(placeholderArt);easelMats=[];easelGroups=[];
- [[-4.5,15.5,.55],[4.5,10.5,-.55],[-4.5,4.2,.55],[4.5,-1.5,-.55],[-4.5,-7.5,.55],[4.5,-12.8,-.55]]
+ [[-4.9,13,.5],[4.9,13,-.5],[-4.9,6,.5],[4.9,6,-.5]]
  .forEach((p,i)=>{const g=new THREE.Group();g.position.set(p[0],0,p[1]);g.rotation.y=p[2];
   const frame=box(1.18,1.45,.07,texMat(woodTex("#6b4426",6,false),.8),0,1.28,0);g.add(frame);
   const mat=new THREE.MeshBasicMaterial({map:easelPlaceholders[i%3]});
@@ -1115,7 +1115,7 @@ function buildFestivePath(){
   easelGroups.push(g);scene.add(g);});
  updateEaselPhotos();
  /* extra benches */
- [[4.9,5.5,-.7],[-4.9,-10.5,.7]].forEach(p=>{
+ [[5.3,9.5,-.7],[-5.3,9.5,.7]].forEach(p=>{
   const bench=new THREE.Group();bench.position.set(p[0],0,p[1]);bench.rotation.y=p[2];
   [-.7,.7].forEach(x=>bench.add(box(.14,.55,.6,plain(0x1d2738,.5,{metalness:.6}),x,.28,0)));
   bench.add(box(1.9,.1,.62,texMat(TEX.door,.88),0,.58,0));
@@ -1207,7 +1207,7 @@ function prepareVRM(src,kind){
  model.traverse(o=>{
   if(o.isMesh||o.isSkinnedMesh){o.frustumCulled=false;o.castShadow=false;o.receiveShadow=false;
    const mats=Array.isArray(o.material)?o.material:[o.material];
-   mats.forEach(m=>{if(m&&m.map){m.map.anisotropy=Math.min(isMobile?4:8,renderer?renderer.capabilities.getMaxAnisotropy():4);}});
+   mats.forEach(m=>{if(m&&m.map){m.map.anisotropy=Math.min(isMobile?8:16,renderer?renderer.capabilities.getMaxAnisotropy():4);}});
    if(o.morphTargetDictionary&&o.morphTargetInfluences){
     const d=o.morphTargetDictionary;
     if(d.Fcl_EYE_Close!=null)morphs.push({inf:o.morphTargetInfluences,blink:d.Fcl_EYE_Close,joy:d.Fcl_ALL_Joy});}}
@@ -1217,7 +1217,7 @@ function prepareVRM(src,kind){
  wrap.updateMatrixWorld(true);
  const box=new THREE.Box3().setFromObject(wrap);
  const h=Math.max(.1,box.max.y-box.min.y);
- const s=(kind==="boy"?1.62:1.48)/h;wrap.scale.setScalar(s);
+ const s=(kind==="boy"?1.98:1.84)/h;wrap.scale.setScalar(s);
  wrap.position.y=-box.min.y*s;
  const holder=new THREE.Group();holder.add(wrap);
  return {holder,bones,base,morphs,kind,baseY:wrap.position.y};
@@ -1230,7 +1230,7 @@ function buildVRMGroup(kind,prepared){
  const g=new THREE.Group();const chars=[];
  if(kind==="couple"){
   const boy=prepared.boy,girl=prepared.girl;
-  boy.holder.position.x=-.31;girl.holder.position.x=.31;
+  boy.holder.position.x=-.40;girl.holder.position.x=.40;
   boy.holder.rotation.y=.06;girl.holder.rotation.y=-.06;
   g.add(boy.holder);g.add(girl.holder);chars.push(boy,girl);
  }else{const c=prepared[kind];g.add(c.holder);chars.push(c);}
@@ -1270,7 +1270,7 @@ function animateVRM(U,moving,t,dt){
  breathT-=dt;if(breathT<=0){breathT=moving?1.2:2.3;spawnBreath();}
  U.chars.forEach((C,ci)=>{
   const B=C.bones,base=C.base,ph=walkPhase;
-  const swing=moving?Math.sin(ph)*.45:0;
+  const swing=moving?Math.sin(ph)*.32:0;
   poseBone(B,base,"legL",swing,0,0);poseBone(B,base,"legR",-swing,0,0);
   poseBone(B,base,"shinL",moving?-Math.max(0,-Math.cos(ph))*.75:0,0,0);
   poseBone(B,base,"shinR",moving?-Math.max(0,Math.cos(ph))*.75:0,0,0);
@@ -1282,17 +1282,17 @@ function animateVRM(U,moving,t,dt){
   const downL=couple&&innerL?.78:1.32, downR=couple&&!innerL?-.78:-1.32;
   const wave=sleighWave>0&&!moving;
   if(wave&&ci===0){poseBone(B,base,"armL",0,0,-2.35+Math.sin(t*7)*.3);poseBone(B,base,"elL",0,0,-.2);}
-  else{poseBone(B,base,"armL",moving?(couple&&innerL?Math.sin(ph)*.06:-swing*.5):Math.sin(t*1.5+ci)*.04,0,downL);
+  else{poseBone(B,base,"armL",moving?(couple&&innerL?Math.sin(ph)*.06:-swing*.38):Math.sin(t*1.5+ci)*.04,0,downL);
        poseBone(B,base,"elL",moving?-.18:0,0,couple&&innerL?.15:.08);}
   if(wave&&ci===1){poseBone(B,base,"armR",0,0,2.35-Math.sin(t*7+.6)*.3);poseBone(B,base,"elR",0,0,.2);}
-  else{poseBone(B,base,"armR",moving?(couple&&!innerL?Math.sin(ph)*.06:swing*.5):Math.sin(t*1.5+ci+1)*.04,0,downR);
+  else{poseBone(B,base,"armR",moving?(couple&&!innerL?Math.sin(ph)*.06:swing*.38):Math.sin(t*1.5+ci+1)*.04,0,downR);
        poseBone(B,base,"elR",moving?-.18:0,0,couple&&!innerL?-.15:-.08);}
-  poseBone(B,base,"hips",moving?.05:0,moving?Math.sin(ph)*.06:0,moving?Math.sin(ph)*.05:Math.sin(t*1.8+ci)*.012);
-  poseBone(B,base,"chest",moving?.07:Math.sin(t*1.6+ci)*.015,moving?Math.sin(ph)*.05:0,0);
+  poseBone(B,base,"hips",moving?.012:0,moving?Math.sin(ph)*.03:0,moving?Math.sin(ph)*.018:Math.sin(t*1.8+ci)*.008);
+  poseBone(B,base,"chest",moving?.018:Math.sin(t*1.6+ci)*.012,moving?Math.sin(ph)*.025:0,0);
   const glance=Math.max(0,Math.sin(t*.45+ci*2.1))*.3;
   const look=couple?(ci===0?-1:1)*(moving?glance:.34)+Math.sin(t*.6+ci)*.06:Math.sin(t*.55+ci)*.14;
   poseBone(B,base,"head",wave?-.3:(moving?.04:Math.sin(t*.8+ci)*.02),look,moving?Math.sin(ph)*.03:0);
-  C.holder.position.y=moving?Math.abs(Math.sin(ph))*.045:Math.sin(t*1.9+ci*1.3)*.012;
+  C.holder.position.y=moving?Math.abs(Math.sin(ph))*.025:Math.sin(t*1.9+ci*1.3)*.012;
   C.morphs.forEach(m=>{m.inf[m.blink]=blink;if(m.joy!=null)m.inf[m.joy]=.28;});
  });
 }
@@ -1516,8 +1516,8 @@ function buildGround(){
 function buildFencesAndProps(){
  const railMat=texMat(TEX.bark,.92);
  [-1,1].forEach(side=>{let prev=null;
-  for(let z=19;z>=-19;z-=2.4){if(z<1&&z>-5){prev=null;continue;}
-   const x=side*3.15+Math.sin(z*.075)*1.5;
+  for(let z=19;z>=-19;z-=2.4){if(z<2.5&&z>-16){prev=null;continue;}
+   const x=side*3.4;
    const g=new THREE.Group();g.position.set(x,0,z);scene.add(g);
    pushInst("post",g,new THREE.Vector3(0,.52,0),0xffffff,1);
    pushInst("cap",g,new THREE.Vector3(0,1.08,0),0xffffff,1);
@@ -1534,13 +1534,13 @@ function buildFencesAndProps(){
   const cap=new THREE.Mesh(new THREE.CylinderGeometry(.44,.44,.1,14),texMat(TEX.snow,.96));
   cap.position.y=1;shadowed(cap);g.add(cap);
   g.position.set(x,0,z);scene.add(g);}
- barrel(-7.6,-3.4);barrel(-6.8,-4.2);barrel(8.2,-13.8);
- [[7.4,-3.2,.8],[-8.6,-13.6,.95],[12.6,6.4,.75]].forEach(c=>{
+ barrel(-8.8,-4.6);barrel(8.8,-4.6);
+ [[9.6,-4.4,.8],[-9.6,-4.4,.8]].forEach(c=>{
   const crate=box(c[2],c[2],c[2],texMat(woodTex("#7a5636",5,true),.9),c[0],c[2]/2,c[1]);
   crate.rotation.y=rr(0,1);scene.add(crate);
   const cap=box(c[2]*1.04,.1,c[2]*1.04,texMat(TEX.snow,.96),c[0],c[2]+.04,c[1]);
   cap.rotation.y=crate.rotation.y;scene.add(cap);});
- const bench=new THREE.Group();bench.position.set(-5.6,0,6.5);bench.rotation.y=.7;
+ const bench=new THREE.Group();bench.position.set(-5.3,0,9.5);bench.rotation.y=.7;
  [-.7,.7].forEach(x=>bench.add(box(.14,.55,.6,plain(0x1d2738,.5,{metalness:.6}),x,.28,0)));
  bench.add(box(1.9,.1,.62,texMat(TEX.door,.88),0,.58,0));
  bench.add(box(1.9,.09,.5,texMat(TEX.snow,.96),0,.67,0));
@@ -1588,12 +1588,12 @@ function buildSnowfall(){
 /* ----- v5: Santa sleigh entry (original primitives) ----- */
 let sleigh=null,sleighT=-1,sleighCurve=null,sleighTrail=null,sleighBlob=null;
 let sleighLanded=false,sleighWave=0;const sleighPuffs=[];
-let rideState="none",stepT=0;const stepFrom=new THREE.Vector3(),stepTo=new THREE.Vector3(-3.6,0,-2.1);
+let rideState="none",stepT=0;const stepFrom=new THREE.Vector3(),stepTo=new THREE.Vector3(0,0,9.8);
 function attachAvatarToSleigh(){if(!avatar||!sleigh)return;sleigh.add(avatar);
  avatar.position.set(-.05,1.16,-.18);avatar.rotation.set(0,0,0);avatar.scale.setScalar(1);
  const b=avatar.getObjectByName("avatarBlob");if(b)b.visible=false;}
 function detachAvatarToGround(){if(!avatar)return;scene.add(avatar);
- avatar.position.copy(stepTo);avatar.rotation.set(0,.55,0);
+ avatar.position.copy(stepTo);avatar.rotation.set(0,0,0);
  const b=avatar.getObjectByName("avatarBlob");if(b)b.visible=true;rideState="none";}
 const SLEIGH_DUR=8.5;
 function cylBetween(a,b,r,material,parent){
@@ -1791,7 +1791,7 @@ function buildSleigh(){
  const glow=glowSprite(5.2,.34);glow.position.set(0,1.7,.6);g.add(glow);
  g.userData={santa:santa.userData,deer};
  g.scale.setScalar(1.08);
- g.position.set(-5.4,0,-3.4);g.rotation.y=.43;g.visible=false;
+ g.position.set(-6.2,0,1.2);g.rotation.y=.85;g.visible=false;
  scene.add(g);sleigh=g;
  /* sparkle trail */
  const n=isMobile?150:240,pos=new Float32Array(n*3);
@@ -1810,7 +1810,7 @@ function buildSleigh(){
   new THREE.Vector3(-5,15,-38),new THREE.Vector3(11,13,-30),
   new THREE.Vector3(20,10,-16),new THREE.Vector3(14,7,-4),
   new THREE.Vector3(4,5,-13),new THREE.Vector3(-6,3,-16.5),
-  new THREE.Vector3(-9.2,1.35,-10),new THREE.Vector3(-5.4,0,-3.4)],false,"catmullrom",.32);
+  new THREE.Vector3(-10,1.35,-4),new THREE.Vector3(-6.2,0,1.2)],false,"catmullrom",.32);
  return g;}
 function bellSound(){
  try{audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
@@ -1835,18 +1835,19 @@ function finishSleigh(instant){
   if(instant||REDUCED)detachAvatarToGround();
   else{scene.attach(avatar);stepFrom.copy(avatar.position);stepT=0;rideState="stepdown";
    const b=avatar.getObjectByName("avatarBlob");if(b)b.visible=true;}}
- sleigh.position.set(-5.4,0,-3.4);sleigh.rotation.set(0,.43,0);
- if(sleighBlob){sleighBlob.position.set(-5.4,.06,-3.4);
+ sleigh.position.set(-6.2,0,1.2);sleigh.rotation.set(0,.85,0);
+ if(sleighBlob){sleighBlob.position.set(-6.2,.06,1.2);
   sleighBlob.rotation.z=-.43;sleighBlob.material.opacity=.3;}
- if(!instant){spawnSleighPuffs();burst(new THREE.Vector3(-5.4,1,-3.4),0xffffff,55);
-  burst(new THREE.Vector3(-5.4,1.6,-3.4),0xf4c95d,45);bellSound();
+ if(!instant){spawnSleighPuffs();burst(new THREE.Vector3(-6.2,1,1.2),0xffffff,55);
+  burst(new THREE.Vector3(-6.2,1.6,1.2),0xf4c95d,45);bellSound();
   sleighWave=2.6;cineT=2.8;
   if(rideState==="none")toast("Santa has landed! Follow the arrows to find every surprise.");}
+ camYaw=0;camYawT=0;introT=1;if(instant)cineT=-1;if(camera&&avatar){camera.position.set(avatar.position.x,camH,avatar.position.z+camDist);if(camTarget)camTarget.set(avatar.position.x,1.45,avatar.position.z-.45);}
  if(renderer)renderer.shadowMap.needsUpdate=true;}
 function startSleigh(withCouple){
  if(!sleigh)return;
  if(withCouple){rideState="riding";attachAvatarToSleigh();
-  if(dog)dog.position.set(-2.9,0,-.9);}
+  if(dog)dog.position.set(1.7,0,10.6);}
  if(REDUCED){finishSleigh(true);return;}
  sleigh.visible=true;sleighLanded=false;sleighT=0;sleighWave=SLEIGH_DUR+2;
  const arr=sleighTrail.geometry.attributes.position.array;
@@ -2044,7 +2045,7 @@ function initScene(){
  camera.position.set(16,9,34);
  renderer=new THREE.WebGLRenderer({canvas:$("#scene"),antialias:true,powerPreference:"high-performance"});
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.25:1.5));quality.pixelRatio=renderer.getPixelRatio();
+ renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?2:2.5));quality.pixelRatio=renderer.getPixelRatio();
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false; /* static village — shadow ek baar banta hai, FPS bachta hai */
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
@@ -2054,7 +2055,7 @@ function initScene(){
  scene.add(new THREE.AmbientLight(0x5f7fb8,.2));
  const moon=new THREE.DirectionalLight(0xcfe0ff,2.2);
  moon.position.set(-30,42,18);moon.castShadow=true;
- moon.shadow.mapSize.set(isMobile?1024:1536,isMobile?1024:1536);
+ moon.shadow.mapSize.set(isMobile?1536:2048,isMobile?1536:2048);
  moon.shadow.camera.left=-40;moon.shadow.camera.right=40;
  moon.shadow.camera.top=40;moon.shadow.camera.bottom=-40;
  moon.shadow.camera.near=8;moon.shadow.camera.far=115;
@@ -2077,11 +2078,11 @@ function initScene(){
  [[-6.5,-2.5,1],[6.5,-2.5,.95],[-20,-8,1.25],[20,-8,1.2],[-12.5,11.5,1.05],[12.5,11,.9],
   [-22,4.5,1.3],[22,4.5,1.25],[-4.5,-21.5,1.1],[5.5,-22,1.15],[-17,14,.95],[18,15,1],
   [-9,17.5,.8],[9.5,18,.85]].forEach(p=>pine(p[0],p[1],p[2]));
- snowman(-4.6,3.6,1,.35);snowman(6.8,7.2,.82,-.4);snowman(-13.5,-1.6,.92,.8);
+ snowman(-5.6,3.4,.95,.35);snowman(5.6,3.4,.95,-.35);snowman(-13.5,-1.6,.92,.8);
  lamp(-3.6,-1,true);lamp(3.6,-1,false);lamp(-3.6,9.5,false);
  lamp(3.6,9.5,true);lamp(-3.6,-14.5,false);lamp(3.6,-14.5,false);
  buildFencesAndProps();
- makeGift(3.9,-4.4);
+ makeGift(5.4,-2.0);
  buildSleigh();
  buildTrain();
  buildFestivePath();
@@ -2111,12 +2112,12 @@ $("#lookBtn").onclick=()=>{if(lookKey)triggerHint(lookKey);};
 $("#snowBtn").onclick=()=>{const next=(snowLevel+2)%3;setSnow(next);
  toast(next===0?"Snow off":next===1?"Light snowfall":"Full snowfall");};
 let camTarget=null,camFreeze=false,cineT=-1;
-let camYaw=0,camYawT=0,camDist=isMobile?8.6:7.6,camDistT=isMobile?8.6:7.6;
-let camH=isMobile?3.4:3.1,camHT=isMobile?3.4:3.1;const _camW=typeof THREE!=="undefined"?new THREE.Vector3():null,_camT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slP=typeof THREE!=="undefined"?new THREE.Vector3():null,_slT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slB=typeof THREE!=="undefined"?new THREE.Vector3():null; /* THREE load hone ke baad initScene mein banta hai */
+let camYaw=0,camYawT=0,camDist=isMobile?6.4:5.5,camDistT=isMobile?6.4:5.5;
+let camH=isMobile?2.9:2.65,camHT=isMobile?2.9:2.65;const _camW=typeof THREE!=="undefined"?new THREE.Vector3():null,_camT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slP=typeof THREE!=="undefined"?new THREE.Vector3():null,_slT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slB=typeof THREE!=="undefined"?new THREE.Vector3():null; /* THREE load hone ke baad initScene mein banta hai */
 let frameCount=0,frameMs=16,pixelStep=0,lastRenderMs=0,lastQualityMs=0;
 const quality={level:"High",pixelRatio:1,snowScale:1};
 function applyQuality(step){pixelStep=step;quality.level=["High","Medium","Low","Smooth"][step];
- const base=Math.min(devicePixelRatio,isMobile?1.25:1.5);
+ const base=Math.min(devicePixelRatio,isMobile?2:2.5);
  quality.pixelRatio=Math.max(.6,base*Math.pow(.78,step));
  if(renderer)renderer.setPixelRatio(quality.pixelRatio);
  quality.snowScale=[1,.65,.4,.22][step];
@@ -2149,19 +2150,19 @@ function animate(){requestAnimationFrame(animate);
  if(rideState==="stepdown"){stepT+=dt/1.25;const k=Math.min(1,stepT),e=k*k*(3-2*k);
   avatar.position.lerpVectors(stepFrom,stepTo,e);
   avatar.position.y+=Math.sin(e*Math.PI)*.55;
-  avatar.rotation.y+=(.55-avatar.rotation.y)*Math.min(1,dt*4);
+  avatar.rotation.y+=(0-avatar.rotation.y)*Math.min(1,dt*4);
   if(k>=1){avatar.position.copy(stepTo);rideState="none";
    toast("They have arrived! Follow the arrows to find every surprise.");}}
- if(moving){const sp=2.4*dt/Math.max(1,len);
+ if(moving){const sp=1.55*dt/Math.max(1,len);
   avatar.position.x=THREE.MathUtils.clamp(avatar.position.x+mx*sp,-24,24);
   avatar.position.z=THREE.MathUtils.clamp(avatar.position.z+mz*sp,-22,22);
   const targetRy=Math.atan2(mx,mz);
   let diff=targetRy-avatar.rotation.y;
   while(diff>Math.PI)diff-=Math.PI*2;while(diff<-Math.PI)diff+=Math.PI*2;
   avatar.rotation.y+=diff*(1-Math.exp(-dt*5.5));
-  walkPhase+=dt*4.6;
-  avatar.position.y=Math.abs(Math.sin(walkPhase))*.035;
-  avatar.rotation.z=Math.sin(walkPhase)*.045;
+  walkPhase+=dt*3.05;
+  avatar.position.y=Math.abs(Math.sin(walkPhase))*.02;
+  avatar.rotation.z=0;
   stepDist+=sp;if(stepDist>.42){stepDist=0;if(avatar.userData.couple||avatar.userData.isCouple){spawnFootprint(-.44);spawnFootprint(.44);}else spawnFootprint();}}
  else if(rideState==="none"){avatar.position.y=Math.sin(t*2)*.02;avatar.rotation.z*=.9;
   walkPhase+=(0-walkPhase)*Math.min(1,dt*6);}
@@ -2264,9 +2265,9 @@ function animate(){requestAnimationFrame(animate);
  else if(!camFreeze&&entered&&cineT>=0&&cineT<7&&!moving){cineT+=dt;
   const A=avatar.position;
   const keys=[[0,new THREE.Vector3(A.x+11,6.5,A.z+12),new THREE.Vector3(A.x-1,2.6,A.z-2)],
-   [3.2,new THREE.Vector3(A.x+.2,2.0,A.z+5.9),new THREE.Vector3(A.x,1.05,A.z)],
-   [5.0,new THREE.Vector3(A.x+2.3,1.1,A.z+3.9),new THREE.Vector3(A.x+1.45,.5,A.z+.8)],
-   [7.0,new THREE.Vector3(A.x*.92,isMobile?3.4:3.1,A.z+(isMobile?8.6:7.6)),new THREE.Vector3(A.x,1.25,A.z-2.2)]];
+   [3.2,new THREE.Vector3(A.x+.15,2.1,A.z+5.2),new THREE.Vector3(A.x,1.35,A.z)],
+   [5.0,new THREE.Vector3(A.x+1.9,1.7,A.z+4.4),new THREE.Vector3(A.x,1.3,A.z)],
+   [7.0,new THREE.Vector3(A.x*.92,isMobile?2.9:2.65,A.z+(isMobile?6.4:5.5)),new THREE.Vector3(A.x,1.25,A.z-2.2)]];
   let i=0;while(i<keys.length-2&&cineT>keys[i+1][0])i++;
   const k0=keys[i],k1=keys[i+1];let f=(cineT-k0[0])/(k1[0]-k0[0]);f=Math.max(0,Math.min(1,f));
   f=f*f*(3-2*f);
@@ -2276,7 +2277,7 @@ function animate(){requestAnimationFrame(animate);
  else if(!camFreeze&&(!entered||introT<1)){introT=entered?Math.min(1,introT+dt/2.8):0;
   const a=t*.055+.5;
   const orbit=new THREE.Vector3(Math.sin(a)*22,7.2+Math.sin(t*.23)*.9,Math.cos(a)*22-3);
-  const follow=new THREE.Vector3(avatar.position.x*.92,isMobile?3.4:3.1,avatar.position.z+(isMobile?8.6:7.6));
+  const follow=new THREE.Vector3(avatar.position.x*.92,isMobile?2.9:2.65,avatar.position.z+(isMobile?6.4:5.5));
   const e=introT*introT*(3-2*introT);
   camera.position.lerpVectors(orbit,follow,entered?e:0);
   camTarget.lerp(new THREE.Vector3(0,3,-8),.05);}
@@ -2288,7 +2289,7 @@ function animate(){requestAnimationFrame(animate);
   const want=_camW.set(avatar.position.x+Math.sin(camYaw)*camDist,
    camH+Math.sin(t*.7)*.06,avatar.position.z+Math.cos(camYaw)*camDist);
   camera.position.lerp(want,1-Math.exp(-dt*5));
-  _camT.set(avatar.position.x-Math.sin(camYaw)*1.4,1.25,avatar.position.z-Math.cos(camYaw)*1.4);
+  _camT.set(avatar.position.x-Math.sin(camYaw)*.45,1.45,avatar.position.z-Math.cos(camYaw)*.45);
   camTarget.lerp(_camT,1-Math.exp(-dt*6));}
  if(!camFreeze)camera.lookAt(camTarget);
  /* snowfall with wind gusts */
