@@ -4,9 +4,9 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DEFAULTS={to:"Eish",from:"Aman",theme:"classic",music:"",character:"couple",
  message:"I made a little snow-covered world just for you. Come inside, explore, and find a surprise hidden in every corner.",
- letter:"Hey {to},\n\nMerry Christmas! Socha is baar sirf ek normal wish bhejkar kaam nahi chalega, isliye tumhare liye ye chhoti si Christmas wali duniya bana di. Thoda ghumo, board par barf saaf karke wish maango, aur saare surprises dhundho.\n\nUmeed hai ise dekhkar tumhare face par smile aa jayegi. Apna khayal rakhna, khoob enjoy karna, aur haan — cake khao to ek photo bhej dena!\n\nMerry Christmas, dost!",
- final:"Bas itna hi tha — barf, lights aur ye chhota sa gaon, sab tumhare liye banaya tha. Umeed hai tumhe pasand aaya hoga. Merry Christmas, dost!",
- surprises:["Merry Christmas, dost!","Cake khao to photo bhejna mat bhoolna","Board par barf saaf karke wish maangi ya nahi?","Train dekhi? Wo bhi tumhare liye ghum rahi hai"],
+ letter:"Hey {to},\n\nMerry Christmas! Socho, hum Roblox mein mile the — ek game ke andar, avatar banke ghumte-ghumte. Tab kya pata tha ki wahan mili dost ke liye main ek poori Christmas wali duniya bana dunga. Is baar koi ready-made map nahi, ye wala world maine khaas tumhare liye banaya hai.\n\nThoda ghumo, board par barf saaf karke wish maango, train dekho, aur saare surprises dhundho. Jaise Roblox mein saath khelte hue maza aata hai, umeed hai yahan bhi waisa hi lagega aur face par smile aa jayegi.\n\nApna khayal rakhna, khoob enjoy karna, aur haan — cake khao to ek photo bhej dena. Phir Roblox mein milte hain, ek aur game saath khelenge!\n\nMerry Christmas, dost!",
+ final:"That is all — the snow, the lights and this little village, all made just for you. I hope you liked it. Merry Christmas, my friend!",
+ surprises:["Merry Christmas, my friend!","If you eat cake, do not forget to send a photo","Did you brush the snow off the board and make a wish?","Did you see the train? It is going around just for you"],
  photos:[],sections:{letter:true,gallery:true,globe:true,secret:true,final:true,wish:true}};
 const LS_PROFILES="cw-profiles-v1", LS_ACTIVE="cw-active-v1";
 function loadProfiles(){try{return JSON.parse(localStorage.getItem(LS_PROFILES))||{}}catch(e){return{}}}
@@ -22,8 +22,9 @@ function mergeCfg(base,over){const c={...structuredClone(base),...(over||{})};
  const q=new URLSearchParams(location.search);
  if(location.hash.startsWith("#c=")){try{cfg=mergeCfg(cfg,JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))))}catch(e){}}
  else if(activeName&&profiles[activeName])cfg=mergeCfg(cfg,profiles[activeName]);
- if(cfg.letter&&cfg.letter.startsWith("Meri pyaari"))cfg.letter=DEFAULTS.letter;
- if(cfg.final&&cfg.final.includes("greatest Christmas gift"))cfg.final=DEFAULTS.final;
+ if(cfg.letter&&(cfg.letter.startsWith("Meri pyaari")||cfg.letter.includes("sirf ek normal wish")))cfg.letter=DEFAULTS.letter;
+ if(cfg.final&&(cfg.final.includes("greatest Christmas gift")||cfg.final.startsWith("Bas itna hi tha")))cfg.final=DEFAULTS.final;
+ if(Array.isArray(cfg.surprises)&&cfg.surprises.some(s=>s.includes("bhejna mat bhoolna")||s.includes("maangi ya nahi")))cfg.surprises=DEFAULTS.surprises;
  if(q.get("to"))cfg.to=q.get("to"); if(q.get("from"))cfg.from=q.get("from");
  if(q.get("theme"))cfg.theme=q.get("theme"); if(q.get("character"))cfg.character=q.get("character"); if(q.get("msg"))cfg.message=q.get("msg");
 })();
