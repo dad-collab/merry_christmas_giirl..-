@@ -113,6 +113,7 @@ function updateHints(){
  if(!entered||typeof THREE==="undefined"||!camera||!avatar)return;
  if(!_hv)_hv=new THREE.Vector3();
  let nearest=null,nearestDist=3.4;
+ const cands=[];
  HINT_DEFS.forEach(d=>{
   const h=hintState[d.key];if(!h)return;
   if(!h.enabled||(h.done&&!d.keep)){h.el.style.opacity="0";return;}
@@ -121,25 +122,37 @@ function updateHints(){
    _hv.copy(sleigh.position);_hv.y+=3.6;
   }else _hv.set(d.pos[0],d.pos[1],d.pos[2]);
   const dist=Math.hypot(avatar.position.x-_hv.x,avatar.position.z-_hv.z);
-  if(h.enabled&&dist<nearestDist){nearestDist=dist;nearest=d;}
+  if(dist<nearestDist){nearestDist=dist;nearest=d;}
   _hv.project(camera);
-  if(_hv.z>1||_hv.z<-1||_hv.x<-1.08||_hv.x>1.08||_hv.y>1.08||_hv.y<-1.08){
-   h.el.style.opacity="0";return;}
-  const x=Math.max(46,Math.min(innerWidth-46,(_hv.x*.5+.5)*innerWidth));
-  const y=Math.max(96,Math.min(innerHeight-110,(-_hv.y*.5+.5)*innerHeight));
+  if(_hv.z>1||_hv.z<-1||_hv.x<-1.02||_hv.x>1.02||_hv.y>1.02||_hv.y<-1.02){h.el.style.opacity="0";return;}
+  const x=(_hv.x*.5+.5)*innerWidth, y=(-_hv.y*.5+.5)*innerHeight;
+  /* HUD zones + screen edges — label wahan ghuse to gayab */
+  if(y<104||y>innerHeight-96||x<64||x>innerWidth-64){h.el.style.opacity="0";return;}
+  if(x<310&&y<150){h.el.style.opacity="0";return;}            /* top-left Memories/Guide */
+  if(x>innerWidth-210&&y<150){h.el.style.opacity="0";return;} /* top-right icons */
+  if(x<170&&y>innerHeight-190){h.el.style.opacity="0";return;} /* joystick zone */
   let op=1;
-  if(h.done)op=.38;                 /* ho gaya — halka reh jaye */
-  else if(dist<2.4)op=.3;           /* paas aa gaye — fade, cheez khud dikh rahi hai */
-  else if(dist>24)op=.6;
-  const sc=dist<6?1:dist<14?.92:.84;
-  h.el.style.opacity=op;
-  h.el.style.transform="translate("+x.toFixed(1)+"px,"+y.toFixed(1)+"px) translate(-50%,-100%) scale("+sc+")";
+  if(h.done)op=.32;
+  else if(dist<2.4)op=.25;
+  else if(dist>24)op=.55;
+  const edge=Math.min(x-64,innerWidth-64-x,y-104,innerHeight-96-y);
+  if(edge<70)op*=Math.max(.15,edge/70);
+  cands.push({h,x,y,dist,op});
+ });
+ /* sirf nearest 3, aur screen par takraaye to peeche wala chhupa do */
+ cands.sort((a,b)=>a.dist-b.dist);
+ const shown=[];
+ cands.forEach((c,i)=>{
+  if(i>=3||shown.some(o=>Math.abs(o.x-c.x)<104&&Math.abs(o.y-c.y)<46)){c.h.el.style.opacity="0";return;}
+  shown.push(c);
+  const sc=(c.dist<6?.88:c.dist<14?.8:.72);
+  c.h.el.style.opacity=c.op;
+  c.h.el.style.transform="translate("+c.x.toFixed(1)+"px,"+c.y.toFixed(1)+"px) translate(-50%,-100%) scale("+sc+")";
  });
  const lp=$("#lookPrompt");
  if(lp){const anyOpen=$$(".overlay").some(o=>!o.hidden);
   if(nearest&&!anyOpen){lookKey=nearest.key;$("#lookName").textContent=nearest.label;lp.hidden=false;}
   else{lookKey=null;lp.hidden=true;}}}
-
 /* ---------- Music: sirf music.mp3, halki awaaz, mute/volume option nahi ---------- */
 let audioCtx=null,musicStarted=false;
 function setMusic(on){if(!on||musicStarted)return;musicStarted=true;
@@ -616,7 +629,7 @@ function lamp(x,z,withLight){const g=new THREE.Group();
  const iron=plain(0x1d2738,.45,{metalness:.65});
  const base=new THREE.Mesh(new THREE.CylinderGeometry(.24,.34,.5,12),iron);
  base.position.y=.25;shadowed(base);g.add(base);
- const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,2.9,10),iron);
+ const poleMat=iron.clone();poleMat.transparent=true;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.055,.085,2.9,10),poleMat);poleFades.push({mat:poleMat,x,z});
  pole.position.y=1.85;shadowed(pole);g.add(pole);
  const collar=new THREE.Mesh(new THREE.TorusGeometry(.11,.035,8,16),iron);
  collar.rotation.x=Math.PI/2;collar.position.y=2.6;g.add(collar);
@@ -806,6 +819,7 @@ function buildHuman(kind){
 }
 
 /* ----- v8: slim cute chibi couple + cat (original primitives, screenshot-inspired feel) ----- */
+let poleFades=[];
 let dog=null,heartPts=null,easelMats=[],easelPlaceholders=[],easelGroups=[],bulbMats=[],pawT=0;
 let mailboxGroup=null,globeProp=null;
 function buildAnime(kind){
@@ -1013,6 +1027,7 @@ function buildDog(){
  tailCurve.position.y=.14;tailCurve.rotation.set(0,Math.PI/2,2.4);shadowed(tailCurve);tail.add(tailCurve);
  const tailTip=new THREE.Mesh(new THREE.SphereGeometry(.075,12,10),cream);
  tailTip.position.set(0,.36,-.10);tail.add(tailTip);
+ head.scale.setScalar(.82);g.scale.setScalar(.74);
  g.userData={head,legs,tail,ears,eyes};
  return g;
 }
@@ -1071,24 +1086,24 @@ function stringLights(z,sag=.62){
 function buildFestivePath(){
  /* candy-cane arch over the path */
  const candy=std({map:candyTex(),roughness:.42});
- const arch=new THREE.Group();arch.position.set(0,0,7.2);
+ const arch=new THREE.Group();arch.position.set(0,0,7.2);const ARCH_R=3.95;
  [-1,1].forEach(side=>{
-  const pole=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,4.3,16),candy);
-  pole.position.set(side*3.05,2.15,0);shadowed(pole);arch.add(pole);
+  const poleMat=candy.clone();poleMat.transparent=true;const pole=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,4.3,16),poleMat);poleFades.push({mat:poleMat,x:side*ARCH_R,z:7.2});
+  pole.position.set(side*ARCH_R,2.15,0);shadowed(pole);arch.add(pole);
   const base=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,.5,14),texMat(TEX.snow,.96));
-  base.position.set(side*3.05,.22,0);shadowed(base);arch.add(base);
+  base.position.set(side*ARCH_R,.22,0);shadowed(base);arch.add(base);
   const ball=new THREE.Mesh(new THREE.SphereGeometry(.24,16,12),std({color:0xd7263d,roughness:.3,metalness:.35}));
-  ball.position.set(side*3.05,4.42,0);arch.add(ball);});
- const arc=new THREE.Mesh(new THREE.TorusGeometry(3.05,.17,14,44,Math.PI),candy);
+  ball.position.set(side*ARCH_R,4.42,0);arch.add(ball);});
+ const arc=new THREE.Mesh(new THREE.TorusGeometry(ARCH_R,.17,14,44,Math.PI),candy);
  arc.position.y=4.3;shadowed(arc);arch.add(arc);
- const garland=new THREE.Mesh(new THREE.TorusGeometry(3.05,.075,10,44,Math.PI),
+ const garland=new THREE.Mesh(new THREE.TorusGeometry(ARCH_R,.075,10,44,Math.PI),
   std({map:TEX.foliage,roughness:.95,color:0x9fc4a8}));
  garland.position.set(0,4.3,.16);arch.add(garland);
  const colors=[0xff5d5d,0xffc95d,0x5dd6ff,0xff7ab0];
  for(let i=0;i<=14;i++){const a=i/14*Math.PI;
   const bulb=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),
    new THREE.MeshBasicMaterial({color:colors[i%4]}));
-  bulb.position.set(Math.cos(a)*3.05,4.3+Math.sin(a)*3.05,.26);bulb.userData.noShadow=true;arch.add(bulb);
+  bulb.position.set(Math.cos(a)*ARCH_R,4.3+Math.sin(a)*ARCH_R,.26);bulb.userData.noShadow=true;arch.add(bulb);
   if(i%3===0){const glow=glowSprite(.9,.42);glow.position.copy(bulb.position);arch.add(glow);}}
  const star=new THREE.Mesh(new THREE.OctahedronGeometry(.3),
   new THREE.MeshBasicMaterial({color:0xffd98a}));
@@ -2048,12 +2063,12 @@ function initScene(){
  renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?2:2.5));quality.pixelRatio=renderer.getPixelRatio();
  renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false; /* static village — shadow ek baar banta hai, FPS bachta hai */
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.16;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.04;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
  /* lighting — moon key + sky/ground bounce + warm practicals */
- scene.add(new THREE.HemisphereLight(0x8fb0e0,0xdde8f8,.62));
- scene.add(new THREE.AmbientLight(0x5f7fb8,.2));
- const moon=new THREE.DirectionalLight(0xcfe0ff,2.2);
+ scene.add(new THREE.HemisphereLight(0x7ea2d8,0xc9d6ee,.48));
+ scene.add(new THREE.AmbientLight(0x4a68a0,.12));
+ const moon=new THREE.DirectionalLight(0xcfe0ff,2.45);
  moon.position.set(-30,42,18);moon.castShadow=true;
  moon.shadow.mapSize.set(isMobile?1536:2048,isMobile?1536:2048);
  moon.shadow.camera.left=-40;moon.shadow.camera.right=40;
@@ -2079,8 +2094,8 @@ function initScene(){
   [-22,4.5,1.3],[22,4.5,1.25],[-4.5,-21.5,1.1],[5.5,-22,1.15],[-17,14,.95],[18,15,1],
   [-9,17.5,.8],[9.5,18,.85]].forEach(p=>pine(p[0],p[1],p[2]));
  snowman(-5.6,3.4,.95,.35);snowman(5.6,3.4,.95,-.35);snowman(-13.5,-1.6,.92,.8);
- lamp(-3.6,-1,true);lamp(3.6,-1,false);lamp(-3.6,9.5,false);
- lamp(3.6,9.5,true);lamp(-3.6,-14.5,false);lamp(3.6,-14.5,false);
+ lamp(-4.7,-1,true);lamp(4.7,-1,false);lamp(-4.7,9.5,false);
+ lamp(4.7,9.5,true);lamp(-4.7,-14.5,false);lamp(4.7,-14.5,false);
  buildFencesAndProps();
  makeGift(5.4,-2.0);
  buildSleigh();
@@ -2112,8 +2127,8 @@ $("#lookBtn").onclick=()=>{if(lookKey)triggerHint(lookKey);};
 $("#snowBtn").onclick=()=>{const next=(snowLevel+2)%3;setSnow(next);
  toast(next===0?"Snow off":next===1?"Light snowfall":"Full snowfall");};
 let camTarget=null,camFreeze=false,cineT=-1;
-let camYaw=0,camYawT=0,camDist=isMobile?6.4:5.5,camDistT=isMobile?6.4:5.5;
-let camH=isMobile?2.9:2.65,camHT=isMobile?2.9:2.65;const _camW=typeof THREE!=="undefined"?new THREE.Vector3():null,_camT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slP=typeof THREE!=="undefined"?new THREE.Vector3():null,_slT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slB=typeof THREE!=="undefined"?new THREE.Vector3():null; /* THREE load hone ke baad initScene mein banta hai */
+let camYaw=0,camYawT=0,camDist=isMobile?7.4:6.3,camDistT=isMobile?7.4:6.3;
+let camH=isMobile?3.15:2.95,camHT=isMobile?3.15:2.95;const _camW=typeof THREE!=="undefined"?new THREE.Vector3():null,_camT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slP=typeof THREE!=="undefined"?new THREE.Vector3():null,_slT=typeof THREE!=="undefined"?new THREE.Vector3():null,_slB=typeof THREE!=="undefined"?new THREE.Vector3():null; /* THREE load hone ke baad initScene mein banta hai */
 let frameCount=0,frameMs=16,pixelStep=0,lastRenderMs=0,lastQualityMs=0;
 const quality={level:"High",pixelRatio:1,snowScale:1};
 function applyQuality(step){pixelStep=step;quality.level=["High","Medium","Low","Smooth"][step];
@@ -2267,7 +2282,7 @@ function animate(){requestAnimationFrame(animate);
   const keys=[[0,new THREE.Vector3(A.x+11,6.5,A.z+12),new THREE.Vector3(A.x-1,2.6,A.z-2)],
    [3.2,new THREE.Vector3(A.x+.15,2.1,A.z+5.2),new THREE.Vector3(A.x,1.35,A.z)],
    [5.0,new THREE.Vector3(A.x+1.9,1.7,A.z+4.4),new THREE.Vector3(A.x,1.3,A.z)],
-   [7.0,new THREE.Vector3(A.x*.92,isMobile?2.9:2.65,A.z+(isMobile?6.4:5.5)),new THREE.Vector3(A.x,1.25,A.z-2.2)]];
+   [7.0,new THREE.Vector3(A.x*.92,isMobile?3.15:2.95,A.z+(isMobile?7.4:6.3)),new THREE.Vector3(A.x,1.25,A.z-2.2)]];
   let i=0;while(i<keys.length-2&&cineT>keys[i+1][0])i++;
   const k0=keys[i],k1=keys[i+1];let f=(cineT-k0[0])/(k1[0]-k0[0]);f=Math.max(0,Math.min(1,f));
   f=f*f*(3-2*f);
@@ -2277,7 +2292,7 @@ function animate(){requestAnimationFrame(animate);
  else if(!camFreeze&&(!entered||introT<1)){introT=entered?Math.min(1,introT+dt/2.8):0;
   const a=t*.055+.5;
   const orbit=new THREE.Vector3(Math.sin(a)*22,7.2+Math.sin(t*.23)*.9,Math.cos(a)*22-3);
-  const follow=new THREE.Vector3(avatar.position.x*.92,isMobile?2.9:2.65,avatar.position.z+(isMobile?6.4:5.5));
+  const follow=new THREE.Vector3(avatar.position.x*.92,isMobile?3.15:2.95,avatar.position.z+(isMobile?7.4:6.3));
   const e=introT*introT*(3-2*introT);
   camera.position.lerpVectors(orbit,follow,entered?e:0);
   camTarget.lerp(new THREE.Vector3(0,3,-8),.05);}
@@ -2289,7 +2304,7 @@ function animate(){requestAnimationFrame(animate);
   const want=_camW.set(avatar.position.x+Math.sin(camYaw)*camDist,
    camH+Math.sin(t*.7)*.06,avatar.position.z+Math.cos(camYaw)*camDist);
   camera.position.lerp(want,1-Math.exp(-dt*5));
-  _camT.set(avatar.position.x-Math.sin(camYaw)*.45,1.45,avatar.position.z-Math.cos(camYaw)*.45);
+  _camT.set(avatar.position.x-Math.sin(camYaw)*.45,1.28,avatar.position.z-Math.cos(camYaw)*.45);
   camTarget.lerp(_camT,1-Math.exp(-dt*6));}
  if(!camFreeze)camera.lookAt(camTarget);
  /* snowfall with wind gusts */
@@ -2326,6 +2341,7 @@ function animate(){requestAnimationFrame(animate);
    b.v[j][1]-=5.5*dt;}
   p.needsUpdate=true;b.pts.material.opacity=Math.max(0,b.life);
   if(b.life<=0){scene.remove(b.pts);bursts.splice(i,1);}}
+ poleFades.forEach(pf=>{const d=Math.hypot(camera.position.x-pf.x,camera.position.z-pf.z);pf.mat.opacity=d<1.6?.14:d<2.8?.14+.86*(d-1.6)/1.2:1;});
  updateHints();
  if(vrmState==="loading"&&now-lastRenderMs<(entered?66:450))return;lastRenderMs=now;
  renderer.render(scene,camera);}

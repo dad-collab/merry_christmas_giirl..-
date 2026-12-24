@@ -89,8 +89,8 @@ body[data-theme] .btn.primary{background:linear-gradient(135deg,var(--accent),va
 #snowState{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);font-size:8.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent2);text-shadow:0 1px 4px #000;pointer-events:none}
 #hints{position:fixed;inset:0;z-index:13;pointer-events:none;overflow:hidden}
 .hint-marker{position:absolute;left:0;top:0;display:flex;flex-direction:column;align-items:center;gap:1px;transform:translate(-50%,-100%);transition:opacity .35s;will-change:transform,opacity}
-.hint-marker .hm-label{font-size:11px;font-weight:600;letter-spacing:.04em;color:#fff8ec;background:rgba(16,24,48,.5);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:3px 10px;border-radius:999px;text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap}
-.hint-marker .hm-arrow{width:16px;height:16px;color:var(--accent2);filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));animation:hmBob 1.15s ease-in-out infinite}
+.hint-marker .hm-label{font-size:10px;font-weight:600;letter-spacing:.04em;color:#fff8ec;background:rgba(16,24,48,.5);border:1px solid rgba(255,255,255,.28);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);padding:2px 8px;border-radius:999px;text-shadow:0 1px 4px rgba(0,0,0,.5);white-space:nowrap}
+.hint-marker .hm-arrow{width:13px;height:13px;color:var(--accent2);filter:drop-shadow(0 2px 5px rgba(0,0,0,.55));animation:hmBob 1.15s ease-in-out infinite}
 .hint-marker .hm-dot{width:7px;height:7px;border-radius:50%;background:var(--accent2);box-shadow:0 0 0 4px rgba(244,201,93,.25),0 0 14px rgba(244,201,93,.8);margin-top:1px}
 @keyframes hmBob{50%{transform:translateY(5px)}}
 #welcome{width:min(92vw,430px);padding:24px 22px}
@@ -111,7 +111,7 @@ button.pill:hover{opacity:1;background:rgba(16,24,48,.62)}
 #lookName{font-size:13px;font-weight:600;letter-spacing:.03em}
 #lookBtn{width:52px;height:52px;border-radius:50%;border:none;background:linear-gradient(145deg,#e63946,#b81f2d);color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 8px 22px rgba(230,57,70,.5);animation:lookPulse 1.4s ease-in-out infinite}
 @keyframes lookPulse{50%{transform:scale(1.07)}}
-.hint-marker .hm-heart{width:15px;height:15px;color:#ff8fb3;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:hmBob 1.15s ease-in-out infinite;margin-top:1px}
+.hint-marker .hm-heart{width:12px;height:12px;color:#ff8fb3;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5));animation:hmBob 1.15s ease-in-out infinite;margin-top:1px}
 #joystick{opacity:.82}
 #joyBase{width:96px;height:96px;background:rgba(255,255,255,.06)}
 #joyKnob{width:44px;height:44px;left:26px;top:26px}
@@ -124,3 +124,8 @@ button.pill:hover{opacity:1;background:rgba(16,24,48,.62)}
  #topIcons .icon-btn .ic{width:17px;height:17px}
  #snowState{bottom:-6px;font-size:7.5px}
 }
+
+/* v14: joystick chhota/subtle, desktop par aur halka */
+#joystick{opacity:.72}#joyBase{width:86px;height:86px}#joyKnob{width:40px;height:40px;left:23px;top:23px}
+@media(min-width:761px){#joystick{opacity:.5;transition:opacity .25s}#joystick:hover{opacity:.9}#joyBase{width:76px;height:76px}#joyKnob{width:34px;height:34px;left:21px;top:21px}}
+@media(max-width:560px){#joyBase{width:82px;height:82px}#joyKnob{left:21px;top:21px}}
