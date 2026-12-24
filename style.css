@@ -135,7 +135,7 @@ button.pill:hover{opacity:1;background:rgba(16,24,48,.62)}
 #snowState{display:none}
 
 /* v15 wish board — barf saaf karo, wish dikhega */
-#wishBoard{position:relative;margin:16px auto 14px;width:min(100%,360px);height:118px;border-radius:16px;overflow:hidden;
+#wishBoard{position:relative;margin:14px auto;width:min(100%,420px);height:150px;border-radius:16px;overflow:hidden;
  background:linear-gradient(160deg,#6b4426,#4a2e1c 60%,#5b3a22);border:3px solid #3a2415;
  box-shadow:inset 0 0 0 2px rgba(255,220,170,.25),0 12px 30px rgba(0,0,0,.4)}
 #wishBoard::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent 0 26px,rgba(0,0,0,.22) 26px 28px)}
@@ -151,3 +151,6 @@ button.pill:hover{opacity:1;background:rgba(16,24,48,.62)}
 @keyframes wishPulse{50%{transform:scale(1.035);box-shadow:0 12px 36px rgba(244,201,93,.65)}}
 
 #wishBoard{user-select:none;-webkit-user-select:none}
+
+/* v16: board game ke andar, welcome saaf */
+#wishPanel .panel{max-width:520px}

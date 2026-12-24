@@ -7,7 +7,7 @@ const DEFAULTS={to:"Eish",from:"Aman",theme:"classic",music:"",character:"couple
  letter:"Meri pyaari {to},\n\nIs Christmas par main tumhe sirf wish nahi karna chahta tha — main tumhe ek chhoti si duniya dena chahta tha, jahan har roshni tumhare naam ki hai.\n\nTum hasti ho to lagta hai jaise barf mein bhi garmi aa gayi ho. Hamesha aise hi muskurati rehna.\n\nMerry Christmas",
  final:"This snow, these lights, this little village — all of it is for you. Your smile is my greatest Christmas gift.",
  surprises:["You are my favourite Christmas wish","One day we will walk through real snow together, I promise.","Your smile shines brighter than all my Christmas lights","The gift is small, but the love is huge"],
- photos:[],sections:{letter:true,gallery:true,globe:true,secret:true,final:true}};
+ photos:[],sections:{letter:true,gallery:true,globe:true,secret:true,final:true,wish:true}};
 const LS_PROFILES="cw-profiles-v1", LS_ACTIVE="cw-active-v1";
 function loadProfiles(){try{return JSON.parse(localStorage.getItem(LS_PROFILES))||{}}catch(e){return{}}}
 function saveProfiles(p){try{localStorage.setItem(LS_PROFILES,JSON.stringify(p));return true}catch(e){return false}}
@@ -49,7 +49,7 @@ $("#galNext").onclick=()=>{galIdx=(galIdx+1)%galItems().length;renderGallery();}
 
 /* ---------- Panels ---------- */
 let typeTimer=null;
-function openPanel(id){$("#"+id).hidden=false;markHintDone(id);
+function openPanel(id){$("#"+id).hidden=false;if(id!=="wishPanel")markHintDone(id);
  if(window.gsap&&!REDUCED)gsap.fromTo("#"+id+" .panel",{y:34,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.45,ease:"back.out(1.6)"});
  if(id==="letterPanel")typeLetter(); if(id==="globePanel")startGlobe();}
 function closePanels(){$$(".overlay").forEach(o=>o.hidden=true);clearInterval(typeTimer);}
@@ -67,6 +67,7 @@ $("#fireBtn").onclick=()=>{fireworks();};
 
 /* ---------- Arrow hints (screen saaf — ishara world mein, button nahi) ---------- */
 const HINT_DEFS=[
+ {key:"wish",   label:"Wish board",  panel:"wishPanel",   section:"wish",    pos:[3.7,3.0,10.2]},
  {key:"letter", label:"Letter",      panel:"letterPanel",  section:"letter",  pos:[-3.4,2.75,1.8]},
  {key:"photos", label:"Photos",      panel:"galleryPanel", section:"gallery", pos:[5.6,3.4,6]},
  {key:"globe",  label:"Snow globe",  panel:"globePanel",   section:"globe",   pos:[3.4,2.6,1.2]},
@@ -92,11 +93,12 @@ function refreshHintVisibility(){
 function markHintDone(panelId){
  HINT_DEFS.forEach(d=>{if(d.panel===panelId&&hintState[d.key])hintState[d.key].done=true;});
  const found=HINT_DEFS.filter(d=>d.panel&&hintState[d.key]&&hintState[d.key].done).length;
- const mc=$("#memCount");if(mc)mc.textContent=found+"/5";}
+ const mc=$("#memCount");if(mc)mc.textContent=found+"/6";}
 let _hv=null;
 let lookKey=null;
 function triggerHint(key){
- if(key==="letter")openPanel("letterPanel");
+ if(key==="wish")openWishBoard();
+ else if(key==="letter")openPanel("letterPanel");
  else if(key==="photos")openPanel("galleryPanel");
  else if(key==="globe")openPanel("globePanel");
  else if(key==="gift"){if(!giftOpen&&giftLid){giftOpen=true;
@@ -191,7 +193,7 @@ function fillDash(){const sel=$("#profileSel");const names=Object.keys(profiles)
  $("#f_to").value=cfg.to;$("#f_from").value=cfg.from;$("#f_message").value=cfg.message;
  $("#f_letter").value=cfg.letter;$("#f_final").value=cfg.final;
  $("#f_surprises").value=cfg.surprises.join("\n");$("#f_theme").value=cfg.theme;$("#f_character").value=cfg.character||"couple";
- ["letter","gallery","globe","secret","final"].forEach(k=>$("#s_"+k).checked=cfg.sections[k]!==false);
+ ["letter","gallery","globe","secret","final","wish"].forEach(k=>$("#s_"+k).checked=cfg.sections[k]!==false);
  renderThumbs();}
 function renderThumbs(){$("#photoThumbs").innerHTML=cfg.photos.map((p,i)=>
  `<figure><img src="${p}" alt=""><button data-del="${i}" aria-label="Remove photo">✕</button></figure>`).join("");
@@ -200,7 +202,7 @@ function readDash(){cfg.to=$("#f_to").value.trim()||"Eish";cfg.from=$("#f_from")
  cfg.message=$("#f_message").value;cfg.letter=$("#f_letter").value;cfg.final=$("#f_final").value;
  cfg.surprises=$("#f_surprises").value.split("\n").filter(Boolean);
  cfg.theme=$("#f_theme").value;cfg.character=$("#f_character").value;
- ["letter","gallery","globe","secret","final"].forEach(k=>cfg.sections[k]=$("#s_"+k).checked);}
+ ["letter","gallery","globe","secret","final","wish"].forEach(k=>cfg.sections[k]=$("#s_"+k).checked);}
 function persist(){if(!activeName)activeName=cfg.to;profiles[activeName]=structuredClone(cfg);
  localStorage.setItem(LS_ACTIVE,activeName);
  if(!saveProfiles(profiles))toast("The photos are too large to save in this browser. Please use fewer or smaller photos.");}
@@ -829,7 +831,7 @@ function buildHuman(kind){
 /* ----- v8: slim cute chibi couple + cat (original primitives, screenshot-inspired feel) ----- */
 let poleFades=[];
 let dog=null,heartPts=null,easelMats=[],easelPlaceholders=[],easelGroups=[],bulbMats=[],pawT=0;
-let mailboxGroup=null,globeProp=null;
+let mailboxGroup=null,globeProp=null,wishBoardGroup=null,wishFaceMat=null;
 function buildAnime(kind){
  const girl=kind==="girl";
  const g=new THREE.Group();
@@ -1194,6 +1196,45 @@ function buildHintProps(){
  glass.position.y=1.86;glass.userData.noShadow=true;globeProp.add(glass);
  const gGlow=glowSprite(1.9,.36);gGlow.position.y=1.9;globeProp.add(gGlow);
  globeProp.name="globeProp";scene.add(globeProp);
+ /* wish board — path ke paas lakdi ka board, barf se dhaka (game ke andar) */
+ wishBoardGroup=new THREE.Group();wishBoardGroup.position.set(3.7,0,10.2);wishBoardGroup.rotation.y=-.42;
+ [-0.85,0.85].forEach(x=>{const p=box(.16,2.1,.16,texMat(TEX.door,.88),x,1.05,-.05);wishBoardGroup.add(p);});
+ const wbFrame=box(2.3,1.35,.1,texMat(woodTex("#5b3a22",6,false),.85),0,1.78,0);wishBoardGroup.add(wbFrame);
+ wishFaceMat=new THREE.MeshBasicMaterial({map:wishBoardTex(false)});
+ const wbFace=new THREE.Mesh(new THREE.PlaneGeometry(2.12,1.18),wishFaceMat);
+ wbFace.position.set(0,1.78,.056);wishBoardGroup.add(wbFace);
+ const wbSnowTop=box(2.42,.14,.24,texMat(TEX.snow,.96),0,2.52,0);wishBoardGroup.add(wbSnowTop);
+ const wbRoof=box(2.5,.07,.42,texMat(TEX.door,.85),0,2.62,-.04);wbRoof.rotation.x=.18;wishBoardGroup.add(wbRoof);
+ [-1,1].forEach(s=>{const lamp=new THREE.Mesh(new THREE.SphereGeometry(.07,12,10),
+   new THREE.MeshBasicMaterial({color:0xffc95d}));lamp.position.set(s*1.02,2.42,.14);wishBoardGroup.add(lamp);
+  const gl=glowSprite(.85,.4);gl.position.copy(lamp.position);wishBoardGroup.add(gl);});
+ const wbGlow=glowSprite(2.4,.3);wbGlow.position.set(0,1.85,.3);wishBoardGroup.add(wbGlow);
+ wishBoardGroup.name="wishBoard";scene.add(wishBoardGroup);
+}
+function wishBoardTex(cleared){
+ return makeTex(512,288,(x,w,h)=>{
+  const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,"#7a5230");g.addColorStop(1,"#54371f");
+  x.fillStyle=g;x.fillRect(0,0,w,h);
+  x.strokeStyle="rgba(0,0,0,.35)";x.lineWidth=3;
+  for(let y=72;y<h;y+=72){x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();}
+  x.textAlign="center";
+  x.fillStyle="#ffe9b8";x.font="800 54px Georgia,serif";
+  x.fillText("Make a wish",w/2,128);
+  x.fillStyle="#ffb3c2";x.font="italic 600 40px Georgia,serif";
+  x.fillText(cfg.to,w/2,188);
+  x.fillStyle="#f3e3c2";x.font="24px Georgia,serif";
+  x.fillText("rub the snow away",w/2,238);
+  if(!cleared){
+   x.fillStyle="rgba(240,247,255,.8)";
+   for(let i=0;i<30;i++){const px=rnd()*w,py=rnd()*h,r=20+rnd()*46;
+    x.beginPath();x.ellipse(px,py,r,r*.55,rnd(),0,7);x.fill();}
+   x.fillStyle="rgba(255,255,255,.95)";x.fillRect(0,0,w,26);
+  }else{
+   x.fillStyle="rgba(255,255,255,.9)";x.fillRect(0,0,w,14);
+   x.fillStyle="#ffd98a";
+   for(let i=0;i<26;i++){x.beginPath();x.arc(rnd()*w,rnd()*h,2.4,0,7);x.fill();}
+  }
+ });
 }
 
 /* ----- user's own VRoid characters (boy.vrm / girl.vrm beside index.html) ----- */
@@ -2377,6 +2418,8 @@ function handleTap(e){if(!entered)return;
   if(window.gsap)gsap.to(giftLid.rotation,{x:giftOpen?-1.9:0,duration:.7,ease:"back.out(1.5)"});
   else giftLid.rotation.x=giftOpen?-1.9:0;
   if(giftOpen&&cfg.sections.secret!==false)setTimeout(showSurprise,450);return;}
+ if(wishBoardGroup&&cfg.sections.wish!==false&&ray.intersectObject(wishBoardGroup,true).length){
+  openWishBoard();return;}
  if(mailboxGroup&&cfg.sections.letter!==false&&ray.intersectObject(mailboxGroup,true).length){
   burst(mailboxGroup.position.clone().add(new THREE.Vector3(0,2,0)),0xff8fb3,36);
   openPanel("letterPanel");return;}
@@ -2449,22 +2492,33 @@ $("#danceBtn").onclick=()=>{if(!entered||!sleighLanded)return;danceT=6;
 $("#sleighBtn").onclick=()=>{if(!entered)return;startSleigh();
  toast("Santa is coming by sleigh — look up!");};
 $("#vrmStatus").onclick=()=>{if(vrmState==="error")setAvatar(currentCharacter);};
-/* welcome wish board — barf rub karo, wish dikhega */
+/* wish board game ke ANDAR hai — board ke paas jao, Look dabao, barf wipe karo */
 let wishDone=false;
+function openWishBoard(){
+ openPanel("wishPanel");
+ const board=$("#wishBoard"),cv=$("#wbSnow");if(!board||!cv)return;
+ if(wishDone){board.classList.add("done");cv.style.display="none";
+  $("#wbNote").textContent="Your wish is written in the snow, "+cfg.to+".";return;}
+ cv.style.display="";cv.style.opacity="1";
+ requestAnimationFrame(()=>paintWishSnow());
+}
+function paintWishSnow(){
+ const board=$("#wishBoard"),cv=$("#wbSnow");if(!board||!cv||wishDone)return;
+ const x=cv.getContext("2d"),r=board.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
+ if(r.width<10)return;
+ cv.width=Math.max(2,r.width*d);cv.height=Math.max(2,r.height*d);
+ const g=x.createLinearGradient(0,0,cv.width,cv.height);
+ g.addColorStop(0,"#ffffff");g.addColorStop(.55,"#e8f1fc");g.addColorStop(1,"#d7e6f8");
+ x.fillStyle=g;x.fillRect(0,0,cv.width,cv.height);
+ for(let i=0;i<900;i++){x.fillStyle="rgba(170,198,235,"+(0.08+Math.random()*0.3)+")";
+  x.beginPath();x.arc(Math.random()*cv.width,Math.random()*cv.height,1+Math.random()*3.2,0,7);x.fill();}
+ for(let i=0;i<70;i++){x.fillStyle="rgba(255,255,255,.95)";
+  const px=Math.random()*cv.width,py=Math.random()*cv.height;
+  x.fillRect(px-4,py,9,1.4);x.fillRect(px,py-4,1.4,9);}
+}
 (function initWishBoard(){
  const board=$("#wishBoard"),cv=$("#wbSnow");if(!board||!cv)return;
  const x=cv.getContext("2d");let down=false,checks=0;
- function paint(){const r=board.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);
-  cv.width=Math.max(2,r.width*d);cv.height=Math.max(2,r.height*d);
-  const g=x.createLinearGradient(0,0,cv.width,cv.height);
-  g.addColorStop(0,"#ffffff");g.addColorStop(.55,"#e8f1fc");g.addColorStop(1,"#d7e6f8");
-  x.fillStyle=g;x.fillRect(0,0,cv.width,cv.height);
-  for(let i=0;i<900;i++){x.fillStyle="rgba(170,198,235,"+(0.08+Math.random()*0.3)+")";
-   x.beginPath();x.arc(Math.random()*cv.width,Math.random()*cv.height,1+Math.random()*3.2,0,7);x.fill();}
-  for(let i=0;i<70;i++){x.fillStyle="rgba(255,255,255,.95)";
-   const px=Math.random()*cv.width,py=Math.random()*cv.height;
-   x.fillRect(px-4,py,9,1.4);x.fillRect(px,py-4,1.4,9);}}
- paint();addEventListener("resize",()=>{if(!wishDone)paint();});
  function cleared(){try{const d=x.getImageData(0,0,cv.width,cv.height).data;
   let clear=0,total=0;for(let i=3;i<d.length;i+=64){total++;if(d[i]<40)clear++;}
   return clear/total;}catch(e){return 0;}}
@@ -2475,11 +2529,14 @@ let wishDone=false;
   gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(.75,"rgba(0,0,0,.9)");gr.addColorStop(1,"rgba(0,0,0,0)");
   x.fillStyle=gr;x.beginPath();x.arc(px,py,rad,0,7);x.fill();
   x.globalCompositeOperation="source-over";
-  if(++checks%4===0&&cleared()>.5){wishDone=true;board.classList.add("done");
-   cv.style.opacity="0";setTimeout(()=>cv.remove(),750);
-   const eb=$("#enterBtn");if(eb)eb.classList.add("wish-ready");
-   toast("Wish made, "+cfg.to+" — now come inside.");}}
- cv.addEventListener("pointerdown",e=>{down=true;cv.setPointerCapture(e.pointerId);wipe(e);});
+  if(++checks%4===0&&cleared()>.45){wishDone=true;board.classList.add("done");
+   cv.style.opacity="0";setTimeout(()=>{cv.style.display="none";},750);
+   markHintDone("wishPanel");
+   if(wishFaceMat){wishFaceMat.map=wishBoardTex(true);wishFaceMat.needsUpdate=true;}
+   if(avatar)burst(avatar.position.clone().add(new THREE.Vector3(0,2.2,0)),0xff8fb3,60);
+   $("#wbNote").textContent="Your wish is written in the snow, "+cfg.to+".";
+   toast("Wish made, "+cfg.to+"!");}}
+ cv.addEventListener("pointerdown",e=>{down=true;try{cv.setPointerCapture(e.pointerId);}catch(err){}wipe(e);});
  cv.addEventListener("pointermove",e=>{if(down)wipe(e);});
  cv.addEventListener("pointerup",()=>down=false);
  cv.addEventListener("pointercancel",()=>down=false);

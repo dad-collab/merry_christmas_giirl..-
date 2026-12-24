@@ -22,12 +22,6 @@
   <p class="eyebrow">A Christmas Surprise</p>
   <h1>Merry Christmas,<br><span data-bind="to">Eish</span></h1>
   <p class="sub" data-bind="message">I made a little snow-covered world just for you. Come inside, explore, and find a surprise hidden in every corner.</p>
-  <div id="wishBoard" aria-label="Wish board — rub the snow off">
-    <div class="wb-text"><p class="wb-title">Make a wish, <span data-bind="to">Eish</span></p>
-    <p class="wb-sub">May every snowflake bring you a little more happiness.</p></div>
-    <canvas id="wbSnow"></canvas>
-    <p id="wbHint">Rub the snow off the board</p>
-  </div>
   <button id="enterBtn" class="btn primary big">Enter the Christmas World</button>
   <p class="from">— From <span data-bind="from">Aman</span></p>
 </section>
@@ -35,7 +29,7 @@
 <!-- HUD — minimal: sirf chhote icon + joystick, baaki arrow hints world mein -->
 <div id="hud" hidden>
   <div id="topLeft">
-    <span id="memories" class="pill"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.2 3.6 3.6 6.7C19.5 16.4 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg> Memories <b id="memCount">0/5</b></span>
+    <span id="memories" class="pill"><svg class="ic" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.6 2.3 5 5.7 5c2 0 3.4 1.1 4.3 2.4h4C15 6.1 16.4 5 18.4 5c3.4 0 5.2 3.6 3.6 6.7C19.5 16.4 12 21 12 21z" transform="scale(.92) translate(1,0)"/></svg> Memories <b id="memCount">0/6</b></span>
     <button id="guideBtn" class="pill">Guide</button>
   </div>
   <div id="topIcons">
@@ -100,11 +94,23 @@
   <button id="fireBtn" class="btn primary">Start the fireworks</button>
 </div></div>
 
+<div class="overlay" id="wishPanel" hidden><div class="panel glass-card center">
+  <button class="close" data-close>✕</button>
+  <h2>The Wish Board</h2>
+  <div id="wishBoard" aria-label="Wish board — rub the snow off">
+    <div class="wb-text"><p class="wb-title">Make a wish, <span data-bind="to">Eish</span></p>
+    <p class="wb-sub">May every snowflake bring you a little more happiness.</p></div>
+    <canvas id="wbSnow"></canvas>
+    <p id="wbHint">Rub the snow off the board</p>
+  </div>
+  <p class="note" id="wbNote">Close your eyes, make a wish, and rub the snow away.</p>
+</div></div>
+
 <div class="overlay" id="guidePanel" hidden><div class="panel glass-card">
   <button class="close" data-close>✕</button>
   <h2>Guide</h2>
   <p class="note">Walk through the village with the joystick (or WASD on PC) and follow the floating arrows. When you reach something, a Look button appears — or just tap the thing itself.</p>
-  <p class="note">Find all five memories: the letter mailbox, the photo easels, the snow globe, the secret gift and the big tree's final wish. Santa's sleigh is parked by the tree — tap it for fireworks.</p>
+  <p class="note">Find all six memories: the wish board by the path, the letter mailbox, the photo easels, the snow globe, the secret gift and the big tree's final wish. Santa's sleigh is parked by the tree — tap it for fireworks.</p>
 </div></div>
 
 <!-- Dashboard -->
@@ -147,6 +153,7 @@
     <label class="chk"><input type="checkbox" id="s_globe"> Snow Globe</label>
     <label class="chk"><input type="checkbox" id="s_secret"> Secret</label>
     <label class="chk"><input type="checkbox" id="s_final"> Final</label>
+    <label class="chk"><input type="checkbox" id="s_wish"> Wish board</label>
   </fieldset>
   <div class="row wrap">
     <button id="saveBtn" class="btn primary">Save + Preview</button>
