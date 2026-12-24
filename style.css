@@ -154,3 +154,49 @@ button.pill:hover{opacity:1;background:rgba(16,24,48,.62)}
 
 /* v16: board game ke andar, welcome saaf */
 #wishPanel .panel{max-width:520px}
+
+/* ===== v17 reference feel: pale lavender snow, white pills, airy panels ===== */
+:root{--ink:#2c3350;--muted:#5d6785;--glass:rgba(255,255,255,.82);--glass-brd:rgba(255,255,255,.75);--accent:#e63946;--accent2:#d98a2b}
+body{background:#aebfe2;color:var(--ink)}
+#vignette{background:radial-gradient(ellipse at 50% 42%,transparent 52%,rgba(70,80,140,.16) 82%,rgba(50,60,110,.28) 100%),linear-gradient(180deg,rgba(255,205,220,.14),transparent 26%,transparent 76%,rgba(90,100,170,.14))}
+#loader{background:linear-gradient(180deg,#7e96c8,#c9c4e6 60%,#ecd3de);color:#fff}
+.glass,.glass-card{background:rgba(255,255,255,.84);border:1px solid rgba(255,255,255,.8);box-shadow:0 22px 55px rgba(70,80,140,.28);color:var(--ink)}
+#welcome{width:min(92vw,440px)}
+h1 span,h2 span{color:#d7263d}.eyebrow{color:#b06a8a}.sub{color:var(--muted)}.from{color:#b06a8a}
+.btn{background:rgba(255,255,255,.75);border:1px solid rgba(90,100,160,.18);color:var(--ink)}
+.btn.primary{background:linear-gradient(135deg,#e63946,#c81f36);color:#fff;border:none}
+#enterBtn:disabled{opacity:.65;cursor:wait;transform:none}
+.pill,#topIcons .icon-btn{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);color:#333a5c;box-shadow:0 8px 24px rgba(70,80,140,.22);backdrop-filter:blur(12px)}
+.pill b{color:#d7263d}.pill .ic{color:#e63946}
+button.pill:hover,#topIcons .icon-btn:hover{background:#fff}
+#vrmStatus{top:16px;left:50%;transform:translateX(-50%);border-radius:999px;padding:9px 18px;font-weight:600;background:rgba(255,255,255,.92);color:#333a5c;box-shadow:0 10px 30px rgba(70,80,140,.25);white-space:nowrap;max-width:94vw;overflow:hidden;text-overflow:ellipsis}
+.hint-marker .hm-label{background:rgba(255,255,255,.94);color:#333a5c;border:1px solid rgba(255,255,255,.95);box-shadow:0 6px 20px rgba(70,80,140,.3);font-size:12px;padding:4px 12px}
+.hint-marker .hm-arrow{color:#e63946;width:17px;height:17px;filter:drop-shadow(0 2px 5px rgba(255,255,255,.8))}
+.hint-marker .hm-heart{color:#e63946}
+#lookPrompt{right:20px;bottom:26px;background:transparent;border:none;box-shadow:none;backdrop-filter:none;flex-direction:column;gap:8px;padding:0}
+#lookName{background:rgba(255,255,255,.94);color:#333a5c;border-radius:999px;padding:7px 16px;font-size:13.5px;box-shadow:0 8px 24px rgba(70,80,140,.28)}
+#lookBtn{width:78px;height:78px;font-size:16px;background:radial-gradient(circle at 35% 30%,#ff6b7a,#e63946 55%,#b81f2d);box-shadow:0 14px 34px rgba(230,57,70,.5),inset 0 2px 6px rgba(255,255,255,.5)}
+#joyBase{background:rgba(255,255,255,.28);border:1.5px solid rgba(255,255,255,.65)}
+#joyKnob{background:radial-gradient(circle at 35% 30%,#fff,#ffd9e0 55%,#ff8fa5)}
+.overlay{background:rgba(90,100,170,.28);backdrop-filter:blur(3px)}
+.panel{overflow:hidden;max-height:92dvh}
+.panel.dash{overflow:auto}
+.close{background:rgba(90,100,160,.12);color:#333a5c}
+.letter{font-size:16px;color:#3a4166}
+#gallery{background:linear-gradient(160deg,#c9d6f2,#e8c9dc)}
+#gallery .art{background:linear-gradient(160deg,#8fa8d8,#c9b8e4 55%,#e8b7c8);color:#fff;text-shadow:0 2px 14px rgba(60,40,90,.45)}
+#globeCanvas{background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.75),rgba(190,215,255,.35) 60%,rgba(160,180,230,.45));border:2px solid rgba(255,255,255,.85);box-shadow:inset 0 0 44px rgba(255,255,255,.55),0 16px 36px rgba(70,80,140,.3)}
+.globe-base{width:190px;height:34px;margin:-14px auto 4px;background:linear-gradient(180deg,#a83a52,#7b1e3b);border-radius:8px 8px 16px 16px;box-shadow:0 10px 22px rgba(90,30,60,.35);position:relative}
+.globe-base::after{content:"";position:absolute;left:18px;right:18px;bottom:-9px;height:10px;background:#5e1630;border-radius:0 0 12px 12px}
+.globe-label{color:#b06a8a}
+#wishBoard{height:min(38vw,168px)}
+.wb-title{font-size:clamp(19px,5vw,25px);padding:0 8px}
+.wb-sub{padding:0 10px}
+#toast{background:rgba(255,255,255,.94);color:#333a5c;border:1px solid #fff;box-shadow:0 12px 32px rgba(70,80,140,.3)}
+.dash input[type=text],.dash textarea,.dash select{background:rgba(255,255,255,.8);border:1px solid rgba(90,100,160,.2);color:var(--ink)}
+.note{color:var(--muted)}
+@media(max-width:560px){#lookBtn{width:70px;height:70px}#lookPrompt{right:16px;bottom:22px}.panel{padding:22px 18px}}
+
+#vrmStatus{top:auto;bottom:18px}
+#welcome{width:min(92vw,400px);padding:20px 22px;background:rgba(255,255,255,.78)}
+#welcome h1{font-size:clamp(30px,6vw,44px)}

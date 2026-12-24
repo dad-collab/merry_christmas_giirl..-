@@ -22,7 +22,7 @@
   <p class="eyebrow">A Christmas Surprise</p>
   <h1>Merry Christmas,<br><span data-bind="to">Eish</span></h1>
   <p class="sub" data-bind="message">I made a little snow-covered world just for you. Come inside, explore, and find a surprise hidden in every corner.</p>
-  <button id="enterBtn" class="btn primary big">Enter the Christmas World</button>
+  <button id="enterBtn" class="btn primary big" disabled>Loading your characters…</button>
   <p class="from">— From <span data-bind="from">Aman</span></p>
 </section>
 
@@ -71,7 +71,7 @@
 <div class="overlay" id="globePanel" hidden><div class="panel glass-card">
   <button class="close" data-close>✕</button>
   <h2>Snow Globe</h2>
-  <div id="globe"><canvas id="globeCanvas" width="300" height="300"></canvas>
+  <div id="globe"><canvas id="globeCanvas" width="300" height="300"></canvas><div class="globe-base" aria-hidden="true"></div>
     <div class="globe-label">Merry Christmas, <span data-bind="to">Eish</span></div>
   </div>
   <button id="shakeBtn" class="btn primary">Shake the globe</button>
