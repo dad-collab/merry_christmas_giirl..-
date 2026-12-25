@@ -42,14 +42,13 @@ let toastT;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;
 
 /* ---------- Gallery ---------- */
 let galIdx=0;
-const ART=["Merry Christmas","Snow is falling","A little village, just for you","Warm lights, cold snow","Make a wish","Merry Christmas, dost"];
-function galItems(){return cfg.photos.length?cfg.photos:ART;}
-function renderGallery(){const items=galItems();galIdx=Math.min(galIdx,items.length-1);
- const g=$("#gallery");const it=items[galIdx];
- g.innerHTML=cfg.photos.length?`<img alt="Photo ${galIdx+1}" src="${it}">`:`<div class="art">${it}</div>`;
- $("#galCount").textContent=(galIdx+1)+" / "+items.length;}
-$("#galPrev").onclick=()=>{galIdx=(galIdx-1+galItems().length)%galItems().length;renderGallery();};
-$("#galNext").onclick=()=>{galIdx=(galIdx+1)%galItems().length;renderGallery();};
+function galItems(){return ["hain hi nhi memorise dekhegi kya 😭😭"];}
+function renderGallery(){
+ const g=$("#gallery");
+ g.innerHTML=`<div class="art" style="font-size:clamp(30px,7vw,46px);line-height:1.25;padding:28px">hain hi nhi memorise dekhegi kya 😭😭</div>`;
+ const nav=document.querySelector(".gal-nav");if(nav)nav.style.display="none";}
+$("#galPrev").onclick=renderGallery;
+$("#galNext").onclick=renderGallery;
 
 /* ---------- Panels ---------- */
 let typeTimer=null;
