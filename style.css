@@ -200,3 +200,23 @@ button.pill:hover,#topIcons .icon-btn:hover{background:#fff}
 #vrmStatus{top:auto;bottom:18px}
 #welcome{width:min(92vw,400px);padding:20px 22px;background:rgba(255,255,255,.78)}
 #welcome h1{font-size:clamp(30px,6vw,44px)}
+
+/* ===== v20 mobile fix: panel scroll, halka blur, touch/overflow ===== */
+html,body{overscroll-behavior:none;touch-action:none}
+.panel{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#welcome{max-height:92dvh;overflow-y:auto}
+@media(max-width:700px){
+ .glass-card{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+ .glass{backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+ .pill,#topIcons .icon-btn{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .hint-marker .hm-label{backdrop-filter:none;-webkit-backdrop-filter:none}
+ #joyBase{backdrop-filter:none;-webkit-backdrop-filter:none}
+ .overlay{backdrop-filter:none;-webkit-backdrop-filter:none;padding:10px}
+ .panel{width:min(96vw,520px);max-height:94dvh;padding:20px 16px}
+ .letter{font-size:15px;line-height:1.7;min-height:0}
+ #tempHint{max-width:92vw;white-space:normal;text-align:center}
+ #vrmStatus{bottom:118px;max-width:92vw;white-space:normal;text-align:center}
+ #toast{bottom:118px}
+ .close{width:40px;height:40px}
+ #topIcons .icon-btn{width:38px;height:38px}
+}

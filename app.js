@@ -1,10 +1,11 @@
 "use strict";
+if(typeof structuredClone!=="function")window.structuredClone=o=>JSON.parse(JSON.stringify(o));
 /* Christmas World — original 3D surprise. Config: URL params > #c= link > saved profile > default. */
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DEFAULTS={to:"Eish",from:"Aman",theme:"classic",music:"",character:"couple",
  message:"I made a little snow-covered world just for you. Come inside, explore, and find a surprise hidden in every corner.",
- letter:"Hey {to},\n\nMerry Christmas! Socho, hum Roblox mein mile the — ek game ke andar, avatar banke ghumte-ghumte. Tab kya pata tha ki wahan mili dost ke liye main ek poori Christmas wali duniya bana dunga. Is baar koi ready-made map nahi, ye wala world maine khaas tumhare liye banaya hai.\n\nThoda ghumo, board par barf saaf karke wish maango, train dekho, aur saare surprises dhundho. Jaise Roblox mein saath khelte hue maza aata hai, umeed hai yahan bhi waisa hi lagega aur face par smile aa jayegi.\n\nApna khayal rakhna, khoob enjoy karna, aur haan — cake khao to ek photo bhej dena. Phir Roblox mein milte hain, ek aur game saath khelenge!\n\nMerry Christmas, dost!",
+ letter:"Hey {to},\n\nMerry Christmas!\n\nPata hai, hum Roblox mein mile the. Wahan toh hum bas maps ghumte aur game khelte rehte hain, toh is baar socha kuch alag karte hain — isiliye ye chhota sa Christmas world bana diya tumhare liye.\n\nAndar ghumo, board se barf hata ke ek wish maango, train dekho aur chhupe hue surprises dhundho. Umeed hai dekh ke tumhare face par smile aa jayegi.\n\nCake khao toh photo bhej dena. Baaki phir Roblox mein milte hain, ek game saath khelenge.\n\nEnjoy karna!",
  final:"That is all — the snow, the lights and this little village, all made just for you. I hope you liked it. Merry Christmas, my friend!",
  surprises:["Merry Christmas, my friend!","If you eat cake, do not forget to send a photo","Did you brush the snow off the board and make a wish?","Did you see the train? It is going around just for you"],
  photos:[],sections:{letter:true,gallery:true,globe:true,secret:true,final:true,wish:true}};
@@ -22,7 +23,7 @@ function mergeCfg(base,over){const c={...structuredClone(base),...(over||{})};
  const q=new URLSearchParams(location.search);
  if(location.hash.startsWith("#c=")){try{cfg=mergeCfg(cfg,JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))))}catch(e){}}
  else if(activeName&&profiles[activeName])cfg=mergeCfg(cfg,profiles[activeName]);
- if(cfg.letter&&(cfg.letter.startsWith("Meri pyaari")||cfg.letter.includes("sirf ek normal wish")))cfg.letter=DEFAULTS.letter;
+ if(cfg.letter&&(cfg.letter.startsWith("Meri pyaari")||cfg.letter.includes("sirf ek normal wish")||cfg.letter.includes("avatar banke ghumte")))cfg.letter=DEFAULTS.letter;
  if(cfg.final&&(cfg.final.includes("greatest Christmas gift")||cfg.final.startsWith("Bas itna hi tha")))cfg.final=DEFAULTS.final;
  if(Array.isArray(cfg.surprises)&&cfg.surprises.some(s=>s.includes("bhejna mat bhoolna")||s.includes("maangi ya nahi")))cfg.surprises=DEFAULTS.surprises;
  if(q.get("to"))cfg.to=q.get("to"); if(q.get("from"))cfg.from=q.get("from");
@@ -164,6 +165,12 @@ function updateHints(){
 let audioCtx=null,musicStarted=false;
 function setMusic(on){if(!on||musicStarted)return;musicStarted=true;
  const ca=$("#customAudio");ca.volume=.25;ca.loop=true;
+ try{const AC=window.AudioContext||window.webkitAudioContext;
+  if(AC&&!ca._gainRouted){audioCtx=audioCtx||new AC();
+   const src=audioCtx.createMediaElementSource(ca);
+   const g=audioCtx.createGain();g.gain.value=.25;
+   src.connect(g);g.connect(audioCtx.destination);ca._gainRouted=true;ca.volume=1;}
+  if(audioCtx&&audioCtx.state==="suspended")audioCtx.resume();}catch(e){}
  ca.play().catch(()=>{musicStarted=false;});}
 /* ---------- Snow globe (2D canvas) ---------- */
 let globeFlakes=[],globeRunning=false;
@@ -249,7 +256,7 @@ let scene,camera,renderer,avatar,avatarFill=null,snow,snowLayers=[],glowPts,gift
 const clock={last:performance.now()};
 const moveVec={x:0,z:0};const keys={};
 const bursts=[];const smokePuffs=[];const flickerLights=[];let auroraMats=[],pondStreaks=[],treeGlow=null;
-const isMobile=matchMedia("(pointer:coarse)").matches;
+const isMobile=matchMedia("(pointer:coarse)").matches||Math.min(innerWidth,innerHeight)<560;
 /* seeded random — har load par wahi khoobsurat gaon */
 let _seed=20261225;
 function rnd(){_seed|=0;_seed=_seed+0x6D2B79F5|0;let t=Math.imul(_seed^_seed>>>15,1|_seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}
@@ -537,7 +544,7 @@ function house(x,z,ry,wallBase,roofBase,opts={}){const g=new THREE.Group();
  const spill=new THREE.Mesh(new THREE.PlaneGeometry(W*.95,3.4),
   new THREE.MeshBasicMaterial({map:TEX.glow,transparent:true,opacity:.30,depthWrite:false,blending:THREE.AdditiveBlending}));
  spill.rotation.x=-Math.PI/2;spill.position.set(0,.055,D/2+1.55);spill.userData.noShadow=true;g.add(spill);
- if(opts.light){const l=new THREE.PointLight(0xffb45e,17,12,2);
+ if(opts.light&&!isMobile){const l=new THREE.PointLight(0xffb45e,17,12,2);
   l.position.set(0,2.2,D/2+1.5);g.add(l);flickerLights.push({l,base:17,ph:rr(0,9)});}
  g.position.set(x,0,z);g.rotation.y=ry;scene.add(g);return g;}
 
@@ -654,12 +661,12 @@ function lamp(x,z,withLight){const g=new THREE.Group();
  const snowCap=new THREE.Mesh(new THREE.ConeGeometry(.42,.24,6),texMat(TEX.snow,.96));
  snowCap.position.y=4.16;shadowed(snowCap);g.add(snowCap);
  const glow=glowSprite(2.9,.62);glow.position.y=3.55;g.add(glow);
- const halo2=glowSprite(5.4,.16);halo2.position.y=3.55;g.add(halo2);
+ if(!isMobile){const halo2=glowSprite(5.4,.16);halo2.position.y=3.55;g.add(halo2);}
  const pool=new THREE.Mesh(new THREE.CircleGeometry(2.5,26),
   new THREE.MeshBasicMaterial({map:TEX.glow,transparent:true,opacity:.34,
    depthWrite:false,blending:THREE.AdditiveBlending}));
  pool.rotation.x=-Math.PI/2;pool.position.y=.045;pool.userData.noShadow=true;g.add(pool);
- if(withLight){const l=new THREE.PointLight(0xffbe62,20,13,2);l.position.y=3.55;g.add(l);
+ if(withLight&&!isMobile){const l=new THREE.PointLight(0xffbe62,20,13,2);l.position.y=3.55;g.add(l);
   flickerLights.push({l,base:20,ph:rr(0,9)});}
  g.position.set(x,0,z);scene.add(g);return g;}
 
@@ -1515,7 +1522,7 @@ function buildEnvironment(){
   const cap=new THREE.Mesh(jitter(new THREE.ConeGeometry(m[2]*.42,m[3]*.4,9,3),1.1,.2),mSnow);
   cap.position.set(m[0],m[3]-2-m[3]*.2,m[1]);cap.rotation.y=cone.rotation.y;scene.add(cap);});
  /* pine forest ring — instanced */
- const treeCount=isMobile?55:90;
+ const treeCount=isMobile?36:90;
  const trunkIM=new THREE.InstancedMesh(new THREE.CylinderGeometry(.22,.36,2,7),texMat(TEX.bark,.95),treeCount);
  const folIM=new THREE.InstancedMesh(jitter(new THREE.ConeGeometry(2.3,6.4,10,3),.22,1.8),
   std({map:TEX.foliage,roughness:.97,color:0x8fb49a}),treeCount);
@@ -1590,7 +1597,7 @@ function buildGround(){
   drift.scale.y=.3;drift.position.set(px+rr(-1,1),.02,pz+rr(-1,1));
   shadowed(drift,false,true);scene.add(drift);}
  /* ground sparkle */
- const count=isMobile?500:1000;const pos=new Float32Array(count*3);
+ const count=isMobile?260:1000;const pos=new Float32Array(count*3);
  for(let i=0;i<count;i++){const a=rr(0,6.28),rad=Math.sqrt(rnd())*34;
   pos.set([Math.cos(a)*rad,.07,Math.sin(a)*rad-3],i*3);}
  const sg=new THREE.BufferGeometry();sg.setAttribute("position",new THREE.BufferAttribute(pos,3));
@@ -1639,7 +1646,7 @@ function buildFencesAndProps(){
 function buildSmoke(){
  smokeOrigins.forEach(o=>{o.group.updateMatrixWorld(true);
   o.world=o.local.clone().applyMatrix4(o.group.matrixWorld);});
- const per=isMobile?3:4;
+ const per=isMobile?1:4;
  smokeOrigins.forEach(o=>{for(let i=0;i<per;i++){
   const s=new THREE.Sprite(new THREE.SpriteMaterial({map:TEX.smoke,transparent:true,
    opacity:0,depthWrite:false}));
@@ -1647,7 +1654,7 @@ function buildSmoke(){
   smokePuffs.push({s,origin:o.world,ph:rnd(),speed:rr(.055,.085),drift:rr(.5,1.1)});}});
 }
 function buildSnowfall(){
- const layers=isMobile?[[650,.16,.75],[450,.3,.9],[180,.55,.95]]
+ const layers=isMobile?[[420,.16,.75],[260,.3,.9],[110,.55,.95]]
                      :[[1300,.15,.7],[900,.3,.88],[360,.58,.95]];
  if(REDUCED)layers.forEach(l=>l[0]=Math.floor(l[0]*.3));
  snow=new THREE.Group();snowLayers=[];
@@ -1662,7 +1669,7 @@ function buildSnowfall(){
   snowLayers.push({pts,vel,phase,total:count});});
  scene.add(snow);
  /* warm glowing dust near the village */
- const count=isMobile?140:260;const pos=new Float32Array(count*3);
+ const count=isMobile?80:260;const pos=new Float32Array(count*3);
  for(let i=0;i<count;i++)pos.set([(rnd()-.5)*46,rr(.4,7.5),(rnd()-.5)*46-4],i*3);
  const geo=new THREE.BufferGeometry();geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
  glowPts=new THREE.Points(geo,new THREE.PointsMaterial({color:0xffd98a,size:.13,
@@ -2109,7 +2116,7 @@ function updateTrain(dt,t){
   c.g.position.set(TRAIN_C.x+Math.cos(ang)*TRAIN_C.r,.16,TRAIN_C.z+Math.sin(ang)*TRAIN_C.r);
   c.g.rotation.y=-ang;
   if(c.g.userData.wheels)c.g.userData.wheels.forEach(w=>w.rotation.x+=dt*4.2);});
- if(trainLight)trainLight.visible=pixelStep<2;
+ if(trainLight)trainLight.visible=!isMobile&&pixelStep<2;
  steamT-=dt;
  if(steamT<=0&&pixelStep<3){steamT=.22;
   const p=steamPool.find(x=>x.life>=1);
@@ -2134,8 +2141,8 @@ function initScene(){
  camera.position.set(16,9,34);
  renderer=new THREE.WebGLRenderer({canvas:$("#scene"),antialias:true,powerPreference:"high-performance"});
  renderer.setSize(innerWidth,innerHeight);
- renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?2:2.5));quality.pixelRatio=renderer.getPixelRatio();
- renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,isMobile?1.6:2.5));quality.pixelRatio=renderer.getPixelRatio();
+ renderer.shadowMap.enabled=true;renderer.shadowMap.type=isMobile?THREE.PCFShadowMap:THREE.PCFSoftShadowMap;
  renderer.shadowMap.autoUpdate=false; /* static village — shadow ek baar banta hai, FPS bachta hai */
  renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;
  renderer.outputColorSpace=THREE.SRGBColorSpace;
@@ -2146,7 +2153,7 @@ function initScene(){
  avatarFill=new THREE.PointLight(0xffe3c2,26,15,1.8);avatarFill.position.set(0,3.4,14);scene.add(avatarFill);
  const moon=new THREE.DirectionalLight(0xdce8ff,1.75);
  moon.position.set(-30,42,18);moon.castShadow=true;
- moon.shadow.mapSize.set(isMobile?1536:2048,isMobile?1536:2048);
+ moon.shadow.mapSize.set(isMobile?1024:2048,isMobile?1024:2048);
  moon.shadow.camera.left=-40;moon.shadow.camera.right=40;
  moon.shadow.camera.top=40;moon.shadow.camera.bottom=-40;
  moon.shadow.camera.near=8;moon.shadow.camera.far=115;
@@ -2184,8 +2191,18 @@ function initScene(){
  buildSnowfall();
  finalizeInstanced();
  renderer.shadowMap.needsUpdate=true;
- addEventListener("resize",()=>{camera.aspect=innerWidth/innerHeight;
-  camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);});
+ let _rw=innerWidth,_rh=innerHeight;
+ addEventListener("resize",()=>{const w=innerWidth,h=innerHeight;
+  if(w===_rw&&Math.abs(h-_rh)<140)return; /* URL bar show/hide — ignore */
+  _rw=w;_rh=h;camera.aspect=w/h;
+  camera.updateProjectionMatrix();renderer.setSize(w,h);});
+ const cvEl=$("#scene");
+ cvEl.addEventListener("webglcontextlost",e=>{e.preventDefault();
+  const el=$("#vrmStatus");if(el){el.hidden=false;
+   el.textContent="Graphics paused by the phone — tap here to reload the world.";
+   el.onclick=()=>location.reload();}});
+ cvEl.addEventListener("webglcontextrestored",()=>location.reload());
+ applyQuality(isMobile?2:0); /* mobile Low se shuru, tez phone par khud upar jayega */
  animate();
  requestAnimationFrame(()=>$("#loader").classList.add("done"));
 }
@@ -2208,11 +2225,13 @@ let camH=isMobile?3.9:3.7,camHT=isMobile?3.9:3.7;const _camW=typeof THREE!=="und
 let frameCount=0,frameMs=16,pixelStep=0,lastRenderMs=0,lastQualityMs=0;
 const quality={level:"High",pixelRatio:1,snowScale:1};
 function applyQuality(step){pixelStep=step;quality.level=["High","Medium","Low","Smooth"][step];
- const base=Math.min(devicePixelRatio,isMobile?2:2.5);
- quality.pixelRatio=Math.max(.6,base*Math.pow(.78,step));
+ /* character ki quality nahi girti: model/texture same, pixelRatio floor bhi uncha.
+    Sirf scene effects (snow/lights/smoke/glow) step ke saath kam hote hain. */
+ const base=Math.min(devicePixelRatio,isMobile?1.6:2.5);
+ quality.pixelRatio=Math.max(isMobile?1:0.6,base*[1,.94,.88,.8][step]);
  if(renderer)renderer.setPixelRatio(quality.pixelRatio);
- quality.snowScale=[1,.65,.4,.22][step];
- flickerLights.forEach((f,i)=>{f.l.visible=step<2||i<2;});
+ quality.snowScale=[1,.7,.45,.25][step];
+ flickerLights.forEach((f,i)=>{f.l.visible=step<2||i<1;});
  smokePuffs.forEach(p=>p.s.visible=step<2);
  if(glowPts)glowPts.visible=step<3;
  if(typeof setSnow==="function"&&snow)setSnow(snowLevel);}
@@ -2225,9 +2244,9 @@ function animate(){requestAnimationFrame(animate);
  const dt=Math.min(.05,rawMs/1000);clock.last=now;const t=now/1000;
  /* adaptive quality — slow phone par pixel ratio ghata do, feature nahi */
  frameMs=frameMs*.9+Math.min(rawMs,250)*.1;frameCount++;
- if(frameCount>=30||now-lastQualityMs>2500){frameCount=0;lastQualityMs=now;
-  if(frameMs>20&&pixelStep<3)applyQuality(pixelStep+1);
-  else if(frameMs<10.5&&pixelStep>0)applyQuality(pixelStep-1);}
+ if(frameCount>=30||now-lastQualityMs>2000){frameCount=0;lastQualityMs=now;
+  if(frameMs>26&&pixelStep<3)applyQuality(pixelStep+1);
+  else if(frameMs<11&&pixelStep>(isMobile?1:0)&&now>9000)applyQuality(pixelStep-1);}
  let mx=moveVec.x,mz=moveVec.z;
  if(keys.w||keys.arrowup)mz-=1;if(keys.s||keys.arrowdown)mz+=1;
  if(keys.a||keys.arrowleft)mx-=1;if(keys.d||keys.arrowright)mx+=1;
@@ -2422,7 +2441,7 @@ function animate(){requestAnimationFrame(animate);
   p.needsUpdate=true;b.pts.material.opacity=Math.max(0,b.life);
   if(b.life<=0){scene.remove(b.pts);bursts.splice(i,1);}}
  poleFades.forEach(pf=>{const d=Math.hypot(camera.position.x-pf.x,camera.position.z-pf.z);pf.mat.opacity=d<2.3?.05:d<4.4?.05+.95*(d-2.3)/2.1:1;});
- updateHints();
+ if(!isMobile||(frameCount&1)===0)updateHints();
  if(vrmState==="loading"&&now-lastRenderMs<(entered?66:450))return;lastRenderMs=now;
  renderer.render(scene,camera);}
 
@@ -2540,18 +2559,23 @@ function paintWishSnow(){
 }
 (function initWishBoard(){
  const board=$("#wishBoard"),cv=$("#wbSnow");if(!board||!cv)return;
- const x=cv.getContext("2d");let down=false,checks=0;
+ const x=cv.getContext("2d");let down=false,checks=0,lastPx=null,lastPy=null;
  function cleared(){try{const d=x.getImageData(0,0,cv.width,cv.height).data;
   let clear=0,total=0;for(let i=3;i<d.length;i+=64){total++;if(d[i]<40)clear++;}
   return clear/total;}catch(e){return 0;}}
+ function stamp(px,py){const rad=cv.width*.14;
+  const gr=x.createRadialGradient(px,py,2,px,py,rad);
+  gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(.75,"rgba(0,0,0,.92)");gr.addColorStop(1,"rgba(0,0,0,0)");
+  x.fillStyle=gr;x.beginPath();x.arc(px,py,rad,0,7);x.fill();}
  function wipe(e){if(wishDone)return;const r=cv.getBoundingClientRect();
   const px=(e.clientX-r.left)/r.width*cv.width,py=(e.clientY-r.top)/r.height*cv.height;
   x.globalCompositeOperation="destination-out";
-  const rad=cv.width*.11,gr=x.createRadialGradient(px,py,2,px,py,rad);
-  gr.addColorStop(0,"rgba(0,0,0,1)");gr.addColorStop(.75,"rgba(0,0,0,.9)");gr.addColorStop(1,"rgba(0,0,0,0)");
-  x.fillStyle=gr;x.beginPath();x.arc(px,py,rad,0,7);x.fill();
+  if(lastPx!=null){const d=Math.hypot(px-lastPx,py-lastPy),steps=Math.max(1,Math.floor(d/(cv.width*.035)));
+   for(let i=1;i<=steps;i++)stamp(lastPx+(px-lastPx)*i/steps,lastPy+(py-lastPy)*i/steps);}
+  else stamp(px,py);
+  lastPx=px;lastPy=py;
   x.globalCompositeOperation="source-over";
-  if(++checks%4===0&&cleared()>.45){wishDone=true;board.classList.add("done");
+  if(++checks%3===0&&cleared()>.3){wishDone=true;board.classList.add("done");
    cv.style.opacity="0";setTimeout(()=>{cv.style.display="none";},750);
    markHintDone("wishPanel");
    if(wishFaceMat){wishFaceMat.map=wishBoardTex(true);wishFaceMat.needsUpdate=true;}
@@ -2560,8 +2584,8 @@ function paintWishSnow(){
    toast("Wish made, "+cfg.to+"!");}}
  cv.addEventListener("pointerdown",e=>{down=true;try{cv.setPointerCapture(e.pointerId);}catch(err){}wipe(e);});
  cv.addEventListener("pointermove",e=>{if(down)wipe(e);});
- cv.addEventListener("pointerup",()=>down=false);
- cv.addEventListener("pointercancel",()=>down=false);
+ cv.addEventListener("pointerup",()=>{down=false;lastPx=lastPy=null;});
+ cv.addEventListener("pointercancel",()=>{down=false;lastPx=lastPy=null;});
 })();
 /* boot */
 applyCfg();

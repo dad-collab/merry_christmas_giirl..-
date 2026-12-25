@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Merry Christmas, Eish</title>
 <meta name="description" content="A magical 3D Christmas surprise, made for a friend.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,7 +58,7 @@
   <button class="close" data-close>✕</button>
   <h2>For <span data-bind="to">Eish</span></h2>
   <p id="letterText" class="letter"></p>
-  <p class="from">— Tumhara dost, <span data-bind="from">Aman</span></p>
+  <p class="from">From <span data-bind="from">Aman</span></p>
 </div></div>
 
 <div class="overlay" id="galleryPanel" hidden><div class="panel glass-card">
@@ -168,18 +168,30 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-try{
- const THREE=await import('three');
- const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
- const {clone:skClone}=await import('three/addons/utils/SkeletonUtils.js');
+/* Mobile fix: importmap har phone par nahi hota (purana Safari / in-app browser).
+   Pehle importmap wala rasta, fail ho to esm.sh fallback — dono mein same Three 0.160. */
+const loadMsg=t=>{const m=document.querySelector('#loadMsg');if(m)m.textContent=t;};
+async function bootWorld(){
+ let THREE,GLTFLoader,skClone;
+ try{
+  THREE=await import('three');
+  ({GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js'));
+  ({clone:skClone}=await import('three/addons/utils/SkeletonUtils.js'));
+ }catch(e1){
+  THREE=await import('https://esm.sh/three@0.160.0');
+  ({GLTFLoader}=await import('https://esm.sh/three@0.160.0/examples/jsm/loaders/GLTFLoader.js?deps=three@0.160.0'));
+  ({clone:skClone}=await import('https://esm.sh/three@0.160.0/examples/jsm/utils/SkeletonUtils.js?deps=three@0.160.0'));
+ }
  window.THREE=THREE;window.GLTFLoader=GLTFLoader;window.__skClone=skClone;
- const s=document.createElement('script');s.src='app.js';
- s.onerror=()=>{document.querySelector('#loadMsg').textContent='The world could not load — check your internet and refresh.';};
- document.body.appendChild(s);
-}catch(e){
- const m=document.querySelector('#loadMsg');
- if(m)m.textContent='The 3D world could not load — check your internet and refresh.';
+ await new Promise((res,rej)=>{const sc=document.createElement('script');sc.src='app.js';
+  sc.onload=res;sc.onerror=rej;document.body.appendChild(sc);});
 }
+Promise.race([bootWorld(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),45000))])
+ .catch(()=>{
+  loadMsg('The 3D world could not load. Check your internet, then tap to try again.');
+  const l=document.querySelector('#loader');
+  if(l){l.style.cursor='pointer';l.onclick=()=>location.reload();}
+ });
 </script>
 </body>
 </html>
