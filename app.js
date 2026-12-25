@@ -1249,25 +1249,73 @@ function wishBoardTex(cleared){
 
 /* ----- user's own VRoid characters (boy.vrm / girl.vrm beside index.html) ----- */
 let avatarToken=0,vrmState="idle",pendingSleigh=false;const vrmPct={boy:0,girl:0};
-const vrmCache={};
+const vrmCache={},vrmReady={},vrmBytes={boy:{loaded:0,total:2555904},girl:{loaded:0,total:3142656}};
+function vrmOverallPct(){
+ const kinds=currentCharacter==="couple"?["boy","girl"]:[currentCharacter];
+ let l=0,t=0;kinds.forEach(k=>{const b=vrmBytes[k];if(b){l+=Math.min(b.loaded,b.total);t+=b.total;}});
+ return t?Math.min(100,Math.round(l/t*100)):0;}
 function vrmStatus(msg,pct){const el=$("#vrmStatus");if(!el)return;
- /* loading wait band: Enter hamesha turant kaam karega, character background mein aayega */
  const eb=$("#enterBtn");if(eb&&!entered){eb.disabled=false;eb.textContent="Enter the Christmas World";}
- if(!msg||vrmState==="loading"){el.hidden=true;return;}
- el.hidden=false;el.textContent=msg;}
+ if(!msg){el.hidden=true;el.style.background="";return;}
+ /* BUG FIX: pehle loading ke time pill hidden tha — mobile par character bhi nahi,
+    progress bhi nahi, user ko laga game kharab hai. Ab progress hamesha dikhega. */
+ el.hidden=false;el.textContent=msg;
+ if(pct!=null)el.style.background="linear-gradient(90deg,rgba(230,57,70,.35) "+pct+"%,rgba(255,255,255,.92) "+pct+"%)";
+ else el.style.background="";}
+function vrmProgress(kind){
+ const p=vrmOverallPct();
+ const label=vrmReady.boy&&!vrmReady.girl?"One character is here — loading the second… "
+  :vrmReady.girl&&!vrmReady.boy?"One character is here — loading the second… "
+  :"Loading your characters… ";
+ vrmStatus(label+p+"%",p);}
+async function fetchVRMBytes(kind,url,stallMs){
+ const ctrl=("AbortController" in window)?new AbortController():null;
+ let stallTimer=null;
+ const armStall=()=>{if(stallTimer)clearTimeout(stallTimer);
+  stallTimer=setTimeout(()=>{if(ctrl)ctrl.abort();},stallMs);};
+ try{
+  armStall();
+  const res=await fetch(url,ctrl?{signal:ctrl.signal}:undefined);
+  if(!res.ok)throw new Error("http "+res.status);
+  const total=parseInt(res.headers.get("content-length")||"0",10);
+  if(total)vrmBytes[kind].total=total;
+  if(!res.body||!res.body.getReader){const buf=await res.arrayBuffer();
+   vrmBytes[kind].loaded=buf.byteLength;vrmProgress(kind);return buf;}
+  const reader=res.body.getReader(),chunks=[];let loaded=0;
+  for(;;){armStall();const{done,value}=await reader.read();if(done)break;
+   chunks.push(value);loaded+=value.byteLength;
+   vrmBytes[kind].loaded=loaded;vrmProgress(kind);}
+  const buf=new Uint8Array(loaded);let off=0;
+  chunks.forEach(c=>{buf.set(c,off);off+=c.byteLength;});
+  return buf.buffer;
+ }finally{if(stallTimer)clearTimeout(stallTimer);}}
+async function getVRMBytes(kind){
+ /* index.html ne page khulte hi download shuru kar diya tha — wahi use karo */
+ const early=window.__vrmEarly&&window.__vrmEarly[kind];
+ if(early){const poll=setInterval(()=>{const st=window.__vrmEarlyState&&window.__vrmEarlyState[kind];
+   if(st){vrmBytes[kind].loaded=st.loaded;if(st.total)vrmBytes[kind].total=st.total;vrmProgress(kind);}},300);
+  try{const buf=await early;clearInterval(poll);
+   vrmBytes[kind].loaded=buf.byteLength;vrmBytes[kind].total=buf.byteLength;
+   vrmProgress(kind);return buf;}catch(e){clearInterval(poll);/* neeche retry */}}
+ const urls=[kind+".vrm",kind+".vrm?retry="+Date.now(),
+  "https://raw.githubusercontent.com/dad-collab/merry_christmas_giirl..-/main/"+kind+".vrm"];
+ let lastErr=null;
+ for(let i=0;i<urls.length;i++){
+  try{vrmBytes[kind].loaded=0;
+   if(i>0)vrmStatus("Slow network — retrying your characters… "+vrmOverallPct()+"%",vrmOverallPct());
+   return await fetchVRMBytes(kind,urls[i],30000);
+  }catch(e){lastErr=e;await new Promise(r=>setTimeout(r,800*(i+1)));}}
+ throw lastErr||new Error("download failed");}
 function loadVRMFile(kind){
  if(vrmCache[kind])return vrmCache[kind];
- const url=kind+".vrm";
- vrmCache[kind]=new Promise((resolve,reject)=>{
-  if(!window.GLTFLoader){reject(new Error("loader missing"));return;}
+ vrmCache[kind]=(async()=>{
+  if(!window.GLTFLoader)throw new Error("loader missing");
+  const buf=await getVRMBytes(kind);
   const loader=new window.GLTFLoader();
-  loader.load(url,gltf=>resolve(gltf.scene),
-   xhr=>{if(xhr.total){vrmPct[kind]=Math.min(100,Math.round(xhr.loaded/xhr.total*100));
-     const kinds=currentCharacter==="couple"?["boy","girl"]:[kind];
-     const p=Math.min(100,Math.round(kinds.reduce((a,k)=>a+Math.min(100,vrmPct[k]||0),0)/kinds.length));
-     vrmStatus("Loading your characters… "+p+"%",p);}},
-   err=>{delete vrmCache[kind];reject(err);});
- });
+  return await new Promise((resolve,reject)=>{
+   loader.parse(buf,"",gltf=>resolve(gltf.scene),reject);});
+ })();
+ vrmCache[kind].catch(()=>{delete vrmCache[kind];});
  return vrmCache[kind];
 }
 const BONE={hips:"J_Bip_C_Hips",spine:"J_Bip_C_Spine",chest:"J_Bip_C_UpperChest",neck:"J_Bip_C_Neck",head:"J_Bip_C_Head",
@@ -1316,38 +1364,59 @@ function buildVRMGroup(kind,prepared){
  return g;
 }
 async function loadVRMCharacter(kind,token){
- vrmState="loading";
- try{
-  const kinds=kind==="couple"?["boy","girl"]:[kind];
-  const prepared={};
-  const yieldFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
-  for(const k of kinds){const src=await loadVRMFile(k);await yieldFrame();
-   prepared[k]=prepareVRM(src,k);await yieldFrame();} /* ek-ek karke, frame freeze kam */
-  if(token!==avatarToken||currentCharacter!==kind)return;
-  const pos=avatar.position.clone(),ry=avatar.rotation.y;
-  scene.remove(avatar);
-  avatar=buildVRMGroup(kind,prepared);
-  avatar.position.copy(pos);avatar.rotation.y=ry;avatar.visible=false;scene.add(avatar);
-  try{avatar.traverse(o=>{const ms=Array.isArray(o.material)?o.material:[o.material];
-    ms.forEach(m=>{if(m&&m.map&&renderer.initTexture)renderer.initTexture(m.map);});});
-   if(renderer.compileAsync)await renderer.compileAsync(scene,camera);
-   else if(renderer.compile)renderer.compile(scene,camera);}catch(e){}
-  avatar.visible=true;
-  const blob=new THREE.Mesh(new THREE.CircleGeometry(.62,24),
-   new THREE.MeshBasicMaterial({color:0x5a6cae,transparent:true,opacity:.30,depthWrite:false}));
-  if(kind==="couple")blob.scale.set(1.75,1,1);
-  blob.name="avatarBlob";blob.rotation.x=-Math.PI/2;blob.position.y=.055;blob.userData.noShadow=true;avatar.add(blob);
-  if(rideState==="riding")attachAvatarToSleigh();
-  if(dog)dog.visible=true;
-  vrmState="loaded";vrmStatus(null);
-  if(pendingSleigh&&entered){pendingSleigh=false;startSleigh(true);
-   toast("Look up — Santa is bringing them by sleigh!");}
-  if(renderer)renderer.shadowMap.needsUpdate=true;
- }catch(err){
-  if(token!==avatarToken)return;
-  vrmState="error";pendingSleigh=false;
-  vrmStatus("Your characters could not load. Check boy.vrm and girl.vrm are uploaded beside index.html, then tap here to retry.",0);
+ const kinds=kind==="couple"?["boy","girl"]:[kind];
+ const yieldFrame=()=>new Promise(r=>requestAnimationFrame(()=>setTimeout(r,0)));
+ if(kinds.every(k=>vrmReady[k])){vrmState="loaded";vrmStatus(null);return;}
+ vrmState=kinds.some(k=>vrmReady[k])?"partial":"loading";
+ vrmProgress(kind);
+ let failed=false;
+ for(const k of kinds){
+  if(vrmReady[k])continue;
+  try{
+   const src=await loadVRMFile(k);await yieldFrame();
+   if(token!==avatarToken||currentCharacter!==kind)return;
+   const prepared=prepareVRM(src,k);await yieldFrame();
+   if(token!==avatarToken||currentCharacter!==kind)return;
+   /* PROGRESSIVE: jo character ready, wo turant dikhe — dono ke 34MB ka wait nahi */
+   if(!avatar.userData||!avatar.userData.vrm){
+    avatar.userData={vrm:true,couple:kind==="couple",chars:[]};
+    if(!avatar.getObjectByName("avatarBlob")){
+     const blob=new THREE.Mesh(new THREE.CircleGeometry(.62,24),
+      new THREE.MeshBasicMaterial({color:0x5a6cae,transparent:true,opacity:.30,depthWrite:false}));
+     if(kind==="couple")blob.scale.set(1.75,1,1);
+     blob.name="avatarBlob";blob.rotation.x=-Math.PI/2;blob.position.y=.055;
+     blob.userData.noShadow=true;avatar.add(blob);}}
+   prepared.holder.position.x=kind==="couple"?(k==="boy"?-.40:.40):0;
+   avatar.add(prepared.holder);
+   avatar.userData.chars.push(prepared);
+   avatar.visible=true;
+   const b=avatar.getObjectByName("avatarBlob");
+   if(b)b.visible=rideState!=="riding";
+   if(dog)dog.visible=true;
+   vrmReady[k]=true;
+   /* compile background mein — visible hona compile par atka nahi rahega */
+   try{if(renderer&&renderer.compileAsync)renderer.compileAsync(scene,camera).catch(()=>{});
+    else if(renderer&&renderer.compile)renderer.compile(scene,camera);}catch(e){}
+   if(rideState==="riding")attachAvatarToSleigh();
+   if(pendingSleigh&&entered){pendingSleigh=false;startSleigh(true);
+    toast("Look up — Santa is bringing them by sleigh!");}
+   vrmState=kinds.every(x=>vrmReady[x])?"loaded":"partial";
+   if(vrmState==="loaded")vrmStatus(null);else vrmProgress(k);
+  }catch(err){
+   if(token!==avatarToken)return;
+   failed=true;
+   /* ek fail ho to doosra dikhta rahega, fail wala tap se retry */
+   vrmStatus((vrmReady.boy||vrmReady.girl)
+    ?"One character could not load — check internet, then tap here to retry."
+    :"Your characters could not load — check internet, then tap here to retry.",vrmOverallPct());
+  }
  }
+ if(token!==avatarToken)return;
+ if(kinds.every(k=>vrmReady[k])){vrmState="loaded";vrmStatus(null);
+  if(entered)setMusic(true);
+  if(renderer)renderer.shadowMap.needsUpdate=true;}
+ else if(!failed)vrmProgress(kind);
+ else vrmState=kinds.some(k=>vrmReady[k])?"partial":"error";
 }
 function animateVRM(U,moving,t,dt){
  if(danceT>0)danceT-=dt;
@@ -1407,7 +1476,7 @@ function setAvatar(kind){
   avatar=new THREE.Group();
   avatar.userData={vrmPending:true,isCouple:kind==="couple"};
   avatar.position.copy(pos);avatar.rotation.y=ry;scene.add(avatar);
-  vrmPct.boy=0;vrmPct.girl=0;vrmStatus("Loading your characters… 0%",0);
+  vrmPct.boy=0;vrmPct.girl=0;delete vrmReady.boy;delete vrmReady.girl;vrmBytes.boy.loaded=0;vrmBytes.girl.loaded=0;vrmState="loading";vrmStatus("Loading your characters… 0%",0);
  }
  if(!dog){dog=buildDog();dog.position.set(pos.x+1.5,0,pos.z+.8);scene.add(dog);}
  const blob=new THREE.Mesh(new THREE.CircleGeometry(.62,24),
@@ -1417,9 +1486,7 @@ function setAvatar(kind){
  currentCharacter=kind;
  if(rideState==="riding")attachAvatarToSleigh();
  const token=++avatarToken;
- if(kind!=="snowman"){const start=()=>{if(token===avatarToken)loadVRMCharacter(kind,token);};
-  if(window.requestIdleCallback)requestIdleCallback(start,{timeout:900});
-  else setTimeout(start,350);} /* village pehle khule, character background mein */
+ if(kind!=="snowman")loadVRMCharacter(kind,token); /* turant shuru — download index se pehle hi chal raha hai */
  if(renderer)renderer.shadowMap.needsUpdate=true;
 }
 function spawnFootprint(sideOff=0){
@@ -2254,7 +2321,7 @@ function animate(){requestAnimationFrame(animate);
  if(len0>.05){const fx=-Math.sin(camYaw),fz=-Math.cos(camYaw);
   const rx=Math.cos(camYaw),rz=-Math.sin(camYaw);
   const wx=fx*(-mz)+rx*mx,wz=fz*(-mz)+rz*mx;mx=wx;mz=wz;}
- const len=Math.hypot(mx,mz);let moving=entered&&len>.05&&!avatar.userData.vrmPending;
+ const len=Math.hypot(mx,mz);let moving=entered&&len>.05&&(!avatar.userData.vrmPending||vrmState==="error");
  if(moving&&(rideState==="riding"||rideState==="stepdown")){finishSleigh(true);moving=false;}
  else if(moving&&sleighT>=0)finishSleigh(true);
  if(rideState!=="none")moving=false;
@@ -2516,13 +2583,13 @@ addEventListener("keydown",e=>keys[e.key.toLowerCase()]=true);
 addEventListener("keyup",e=>keys[e.key.toLowerCase()]=false);
 /* enter */
 $("#enterBtn").onclick=()=>{entered=true;introT=REDUCED?1:0;cineT=0;
- if(vrmState==="loaded"||currentCharacter==="snowman")startSleigh(true);
+ if(vrmState==="loaded"||vrmState==="partial"||currentCharacter==="snowman")startSleigh(true);
  else{pendingSleigh=true;toast("Your characters are loading — Santa will arrive with them in a moment.");}
  const w=$("#welcome");
  if(window.gsap&&!REDUCED){gsap.to(w,{opacity:0,y:-40,scale:.94,duration:.6,onComplete:()=>w.remove()});
   setTimeout(()=>{if(w.parentNode)w.remove();},1000);}
  else w.remove();
- $("#hud").hidden=false;setMusic(true);
+ $("#hud").hidden=false;if(vrmState==="loaded"||vrmState==="error"||currentCharacter==="snowman")setMusic(true);/* slow net: pehle character, gana baad mein */
  const th=$("#tempHint");if(th){th.hidden=false;
   setTimeout(()=>th.classList.add("fade"),4200);
   setTimeout(()=>{th.hidden=true;},5100);}
@@ -2532,7 +2599,7 @@ $("#danceBtn").onclick=()=>{if(!entered||!sleighLanded)return;danceT=6;
  if(avatar)burst(avatar.position.clone().add(new THREE.Vector3(0,2.1,0)),0xff8fb3,55);};
 $("#sleighBtn").onclick=()=>{if(!entered)return;startSleigh();
  toast("Santa is coming by sleigh — look up!");};
-$("#vrmStatus").onclick=()=>{if(vrmState==="error")setAvatar(currentCharacter);};
+$("#vrmStatus").onclick=()=>{if(vrmState==="error"||vrmState==="partial")loadVRMCharacter(currentCharacter,avatarToken);};
 /* wish board game ke ANDAR hai — board ke paas jao, Look dabao, barf wipe karo */
 let wishDone=false;
 function openWishBoard(){

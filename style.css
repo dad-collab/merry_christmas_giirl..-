@@ -220,3 +220,5 @@ html,body{overscroll-behavior:none;touch-action:none}
  .close{width:40px;height:40px}
  #topIcons .icon-btn{width:38px;height:38px}
 }
+/* character loading pill hamesha dikhe (welcome ke upar bhi) */
+#vrmStatus{z-index:40;cursor:pointer}
