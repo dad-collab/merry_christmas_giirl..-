@@ -5,7 +5,7 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const DEFAULTS={to:"Eish",from:"Aman",theme:"classic",music:"",character:"couple",
  message:"I made a little snow-covered world just for you. Come inside, explore, and find a surprise hidden in every corner.",
- letter:"Hey {to},\n\nMerry Christmas!\n\nPata hai, hum Roblox mein mile the. Wahan toh hum bas maps ghumte aur game khelte rehte hain, toh is baar socha kuch alag karte hain — isiliye ye chhota sa Christmas world bana diya tumhare liye.\n\nAndar ghumo, board se barf hata ke ek wish maango, train dekho aur chhupe hue surprises dhundho. Umeed hai dekh ke tumhare face par smile aa jayegi.\n\nCake khao toh photo bhej dena. Baaki phir Roblox mein milte hain, ek game saath khelenge.\n\nEnjoy karna!",
+ letter:"Hey {to},\n\nMaine socha nahi tha ki Roblox pe milne wali koi itni achhi dost ban jayegi. Tere saath baat karna easy lagta hai, aur humari random chats aur game wale moments kaafi fun hote hain. Tu jab online hoti hai toh game aur bhi interesting lagta hai 😄\n\nMain ye website tere liye bana raha tha, kyunki sirf “thanks for being my friend” bolna thoda kam laga. Teri dosti mere liye important hai, aur main glad hoon ki hum mile. Hamesha khush rehna, aur jab bhi Roblox pe milen toh phir saath game khelenge 🫶\n\n— AMAN",
  final:"That is all — the snow, the lights and this little village, all made just for you. I hope you liked it. Merry Christmas, my friend!",
  surprises:["Merry Christmas, my friend!","If you eat cake, do not forget to send a photo","Did you brush the snow off the board and make a wish?","Did you see the train? It is going around just for you"],
  photos:[],sections:{letter:true,gallery:true,globe:true,secret:true,final:true,wish:true}};
@@ -23,7 +23,7 @@ function mergeCfg(base,over){const c={...structuredClone(base),...(over||{})};
  const q=new URLSearchParams(location.search);
  if(location.hash.startsWith("#c=")){try{cfg=mergeCfg(cfg,JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(3))))))}catch(e){}}
  else if(activeName&&profiles[activeName])cfg=mergeCfg(cfg,profiles[activeName]);
- if(cfg.letter&&(cfg.letter.startsWith("Meri pyaari")||cfg.letter.includes("sirf ek normal wish")||cfg.letter.includes("avatar banke ghumte")))cfg.letter=DEFAULTS.letter;
+ if(cfg.letter&&!cfg.letter.includes("thanks for being my friend")&&(cfg.letter.startsWith("Meri pyaari")||cfg.letter.includes("sirf ek normal wish")||cfg.letter.includes("avatar banke ghumte")||cfg.letter.includes("Pata hai, hum Roblox")||cfg.letter.includes("Merry Christmas, meri best friend")||cfg.letter.includes("Cake khao toh photo")||cfg.letter.includes("Enjoy karna!")))cfg.letter=DEFAULTS.letter;
  if(cfg.final&&(cfg.final.includes("greatest Christmas gift")||cfg.final.startsWith("Bas itna hi tha")))cfg.final=DEFAULTS.final;
  if(Array.isArray(cfg.surprises)&&cfg.surprises.some(s=>s.includes("bhejna mat bhoolna")||s.includes("maangi ya nahi")))cfg.surprises=DEFAULTS.surprises;
  if(q.get("to"))cfg.to=q.get("to"); if(q.get("from"))cfg.from=q.get("from");
@@ -58,7 +58,7 @@ function openPanel(id){$("#"+id).hidden=false;if(id!=="wishPanel")markHintDone(i
 function closePanels(){$$(".overlay").forEach(o=>o.hidden=true);clearInterval(typeTimer);}
 $$("[data-close]").forEach(b=>b.onclick=closePanels);
 $$(".overlay").forEach(o=>o.addEventListener("click",e=>{if(e.target===o)closePanels();}));
-function typeLetter(){const el=$("#letterText");const full=cfg.letter.replaceAll("{to}",cfg.to).replaceAll("{from}",cfg.from);
+function typeLetter(){const el=$("#letterText");const fr=$("#letterPanel .from");if(fr)fr.style.display=cfg.letter.includes("— AMAN")?"none":"";const full=cfg.letter.replaceAll("{to}",cfg.to).replaceAll("{from}",cfg.from);
  clearInterval(typeTimer);el.textContent="";const t0=Date.now();
  typeTimer=setInterval(()=>{const i=REDUCED?full.length:Math.floor((Date.now()-t0)/22);
   el.textContent=full.slice(0,i);if(i>=full.length)clearInterval(typeTimer);},50);}
